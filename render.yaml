@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: dengar-connect
+    runtime: node
+    plan: free
+    buildCommand: node --version
+    startCommand: node server.mjs --render
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+      - key: DENGAR_SETUP_KEY
+        sync: false
+
