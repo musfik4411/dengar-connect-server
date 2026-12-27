@@ -79,6 +79,9 @@ button,input,select,#controls button,#interpreter button{background:rgba(235,241
 #expand,#fit,#wideMute,#wideEnd,#wideVoice,#subtitles>div{backdrop-filter:blur(16px) saturate(140%);-webkit-backdrop-filter:blur(16px) saturate(140%)}
 .jump{min-height:44px;padding:5px 12px;margin:4px auto;background:rgba(245,248,252,.72);color:#253b56;font-size:12px;border:1px solid rgba(255,255,255,.9);box-shadow:0 3px 12px #172b4826;backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%)}
 .wide .jump{background:rgba(33,44,58,.68);color:white;border-color:#ffffff70}
+@keyframes voiceRequestPulse{0%,100%{box-shadow:0 0 0 2px #b83e77,0 0 0 5px #efabc666}50%{box-shadow:0 0 0 4px #b83e77,0 0 0 10px #efabc622}}
+#voiceButton.request-pending,#wideVoice.request-pending{outline:2px solid #a52a68;outline-offset:2px;animation:voiceRequestPulse 1.3s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){#voiceButton.request-pending,#wideVoice.request-pending{animation:none}}
 </style>
 <main>
 <header><strong>Dengar <b>Connect</b></strong><small id="badge">1:1 · Video</small><button id="uiLanguage" type="button" hidden aria-label="Change interface language">English</button></header>
@@ -305,6 +308,7 @@ function subtitle(words,latin,meta,final,mine=false,id=''){
 let localYes=false,remoteYes=false,voiceLive=false,holdAudio=false,voiceFailed=false;
 let micOn=true,guard=false,guardTimer,watchSpeech,voiceSerial=0,playingVoice=0,utterance=null;
 let peerVoiceError='',captionFault=['',''],speechQueue=[],lastSpokenId='',voiceError='',waitingId=0;
+let activeSpeech=null,failedSpeech=null;
 const languages={HINDI:'hi-IN',ENGLISH:'en-IN',URDU:'ur-IN'};
 function applyMute(){
  $('remote').muted=ended||holdAudio||localYes;
@@ -322,6 +326,7 @@ function guardMic(on){
 }
 function voiceUI(){
  const live=voiceLive&&!ended;
+ const requested=remoteYes&&!localYes&&!ended;
  const normal=local('Original voices','Suara asli');
  const paused=local('Originals muted','Suara asli dibisukan');
  const speaking=local('Translated voice','Suara terjemahan');
@@ -333,13 +338,15 @@ function voiceUI(){
   remoteYes?local('Partner requested translated voice','Teman meminta suara terjemahan'):normal;
  $('interpreter').classList.toggle('active',live);
  $('voiceButton').setAttribute('aria-pressed',String(localYes));
+ $('voiceButton').classList.toggle('request-pending',requested);
+ $('wideVoice').classList.toggle('request-pending',requested);
  txt('voiceButton',localYes?local('Turn off translated voice','Matikan suara terjemahan'):
      remoteYes?local('Accept translated voice','Setujui suara terjemahan'):local('Turn on translated voice','Aktifkan suara terjemahan'));
  txt('voiceStatus',label);
  txt('voiceProblem',live?issue:'');
- show('retryVoice',live&&!!issue);
+ show('retryVoice',live&&!!(voiceError||captionFault.find(Boolean)));
  txt('retryVoice',local('Retry','Coba lagi'));
- txt('wideVoice',(live&&issue?issue+' · ':'')+label+' · '+($('language').value==='OFF'?local('Captions off','Teks mati'):($('state').textContent||local('Captions','Teks'))));
+ txt('wideVoice',requested?local('Partner requests translated voice · Tap to review','Teman meminta suara terjemahan · Ketuk untuk meninjau'):(live&&issue?issue+' · ':'')+label+' · '+($('language').value==='OFF'?local('Captions off','Teks mati'):($('state').textContent||local('Captions','Teks'))));
  show('headsetLabel',localYes);
  txt('headsetText',local('Wearing headphones · Keep mic on while reading','Pakai earphone · Mikrofon tetap aktif saat dibacakan'));
  txt('voiceHelp',live?local('Wait for each phrase. Check uncertain captions. Turn off on both sides to hear original voices.','Tunggu tiap kalimat. Periksa teks yang belum pasti. Matikan di kedua sisi untuk mendengar suara asli.'):
@@ -349,7 +356,7 @@ function voiceUI(){
 function stopSpeech(){
  clearTimeout(watchSpeech);clearTimeout(waitingId);
  const had=playingVoice;
- playingVoice=0;utterance=null;speechQueue=[];lastSpokenId='';
+ playingVoice=0;utterance=null;activeSpeech=null;failedSpeech=null;speechQueue=[];lastSpokenId='';
  if(host)DengarCall.hush();
  else if(had&&window.speechSynthesis)window.speechSynthesis.cancel();
  guardMic(false);
@@ -358,12 +365,15 @@ function voiceDone(id,ok){
  if(!playingVoice||playingVoice!==id)return;
  clearTimeout(watchSpeech);playingVoice=0;utterance=null;
  if(!ok){
+  failedSpeech=activeSpeech;activeSpeech=null;
   voiceError=local('Voice unavailable. Check installed voices.','Suara Indonesia tidak tersedia. Periksa pengaturan suara.');
   voiceFailed=true;
-  stopSpeech();
-  if(!host&&window.speechSynthesis)window.speechSynthesis.cancel();
+  if(host)DengarCall.hush();
+  else if(window.speechSynthesis)window.speechSynthesis.cancel();
+  guardMic(false);
   emit({type:'voiceError',failed:true});
  }else{
+  activeSpeech=null;
   guardTimer=setTimeout(()=>guardMic(false),260);
   nextSpeech();
  }
@@ -374,6 +384,7 @@ function nextSpeech(){
  const job=speechQueue[0];
  if(job.after>Date.now()){clearTimeout(waitingId);waitingId=setTimeout(nextSpeech,job.after-Date.now()+1);return}
  speechQueue.shift();
+ activeSpeech=job;
  const id=playingVoice=++voiceSerial;
  guardMic(true);voiceUI();
  watchSpeech=setTimeout(()=>voiceDone(id,false),Math.min(90000,12000+job.text.length*180));
@@ -391,7 +402,7 @@ function nextSpeech(){
  }catch{voiceDone(id,false)}
 }
 function queueVoice(id,words,uncertain){
- if(!voiceLive||ended||voiceFailed||!id||id===lastSpokenId||!words.trim()||words==='[Translation unavailable]')return;
+ if(!voiceLive||ended||!id||id===lastSpokenId||!words.trim()||words==='[Translation unavailable]')return;
  lastSpokenId=id;
  if(speechQueue.length>=8){
   voiceFailed=true;voiceError=local('Playback fell behind. Retry to resume.','Antrean penuh. Coba lagi.');
@@ -436,16 +447,19 @@ $('voiceButton').onclick=chooseVoice;
 $('headphones').onchange=()=>guardMic(!!playingVoice);
 $('retryVoice').onclick=()=>{
  if(!voiceLive)return;
- stopSpeech();voiceFailed=false;voiceError='';captionFault=['',''];
- if(host){selectMode();replyMode()}else{window.speechSynthesis?.resume();emit({type:'retryReplies'})}
- emit({type:'voiceError',failed:false});voiceUI();
+ const retry=failedSpeech;
+ failedSpeech=null;
+ if(retry)speechQueue.unshift(retry);
+ voiceFailed=false;voiceError='';captionFault=['',''];
+ if(!host)window.speechSynthesis?.resume();
+ emit({type:'voiceError',failed:false});voiceUI();nextSpeech();
 };
 function voicePacket(m){
  if(m.type==='voice'&&typeof m.on==='boolean'){
   remoteYes=m.on;reconcileVoice();return true;
  }
  if(m.type==='voiceError'&&voiceLive){
-  peerVoiceError=m.failed?local('Partner voice unavailable','Suara teman tidak tersedia'):'';
+  peerVoiceError=m.failed?local('Partner’s voice playback failed. Ask them to tap Retry.','Suara di perangkat teman gagal. Minta teman mengetuk Coba lagi.'):'';
   voiceUI();return true;
  }
  return false;
