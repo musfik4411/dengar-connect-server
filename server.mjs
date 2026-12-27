@@ -21,7 +21,7 @@ export function serve(secret, now=Date.now){
     const reply=(status,data={})=>{res.writeHead(status,{'Content-Type':'application/json'});res.end(JSON.stringify(data))};
     if(req.method==='GET' && req.url==='/'){
       res.writeHead(200,{'Content-Type':'text/html; charset=utf-8',
-        'Content-Security-Policy':"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; media-src blob:; frame-ancestors 'none'"});
+        'Content-Security-Policy':"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'self'; media-src blob:; frame-ancestors 'none'"});
       return res.end(page.toString().replace("/*LOCAL*/''",()=>JSON.stringify(glossary)));
     }
     if(req.method==='OPTIONS')return reply(204);
@@ -29,16 +29,26 @@ export function serve(secret, now=Date.now){
     try {
       let body='';
       for await(const part of req){body+=part;if(body.length>65536)return reply(413)}
-      const {op,id,token,sdp,requestId}=JSON.parse(body);
+      const {op,id,token,sdp,requestId,pairing,contact}=JSON.parse(body);
       for(const [k,v] of rooms)if(v.end<=now())rooms.delete(k);
       for(const [k,v] of creations)if(!rooms.has(v.id))creations.delete(k);
+      const validKey=x=>typeof x==='string'&&/^[a-f0-9]{48}$/.test(x);
+      if(op==='inbox'){
+        if(!validKey(token))return reply(403);
+        for(const [id,r] of rooms){
+          if(r.contact===token&&!r.offer&&!r.declined)return reply(200,{id,guest:r.guest});
+        }
+        return reply(200);
+      }
       if(op==='create'){
         if(token!==secret)return reply(403);
+        if(contact!==undefined&&(!validKey(contact)||pairing))return reply(400);
         if(requestId!==undefined && (typeof requestId!=='string'||!/^[a-f0-9]{32}$/.test(requestId)))return reply(400);
         if(requestId&&creations.has(requestId))return reply(200,creations.get(requestId));
+        if(contact)for(const [k,r] of rooms)if(r.contact===contact&&!r.offer)rooms.delete(k);
         if(rooms.size>=8)return reply(429);
         const id=key(),owner=key(),guest=key();
-        rooms.set(id,{owner,guest,end:now()+600000});
+        rooms.set(id,{owner,guest,pairing:pairing===true,contact,end:now()+(contact?120000:600000)});
         const created={id,owner,guest};
         if(requestId)creations.set(requestId,created);
         return reply(200,created);
@@ -48,11 +58,25 @@ export function serve(secret, now=Date.now){
       const host=token===room.owner;
       if(!host&&token!==room.guest)return reply(403);
       if(op==='close'&&host){rooms.delete(id);return reply(200)}
+      if(room.pairing){
+        if(op==='claim'&&!host&&!room.mailbox){
+          room.mailbox=key();
+          return reply(200,{mailbox:room.mailbox});
+        }
+        if(op==='pairStatus'&&host)return reply(200,{mailbox:room.mailbox});
+        return reply(409);
+      }
+      if(op==='decline'&&!host&&room.contact&&!room.offer){
+        room.declined=true;
+        return reply(200);
+      }
+      if(room.declined)return host?reply(200,{declined:true}):reply(410);
       if(op==='poll')return reply(200,{sdp:(host?room.offer:room.answer)||null});
       const type=host?'answer':'offer';
       if(op!=='send'||typeof sdp!=='string'||!sdp.startsWith('v=0'))return reply(400);
       if(room[type]||(host&&!room.offer))return reply(409);
       room[type]=sdp;
+      if(room.contact)room.end=now()+120000;
       return reply(200);
     }catch{return reply(400)}
   });
@@ -83,4 +107,3 @@ if(process.argv.includes('--start')){
     setTimeout(()=>{tunnel.kill();server.close();},4*3600000);
   });
 }
-

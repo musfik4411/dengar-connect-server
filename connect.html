@@ -50,7 +50,7 @@ body.wide{overflow:hidden;background:#040b15}
 #subtitles>div{background:#071323da;border-radius:16px;padding:9px 14px;margin:5px auto;width:fit-content;max-width:100%;font-size:clamp(18px,3.9vw,24px);line-height:1.35;backdrop-filter:blur(9px)}
 #subtitles b{display:block;color:#a5ffe3;font-size:.86em;font-weight:500}
 #subtitles small{color:#d9e5ff;font-size:12px;display:block}
-#subtitles .out{border-left:3px solid #74bafa}
+
 #wideVoice{color:white;min-height:36px;background:#091425ce;font-size:12px;border-radius:16px;padding:5px 12px;width:fit-content;margin:5px auto 0}
 #interpreter{background:#fff;border:1px solid #d6e3f7;padding:12px 14px;border-radius:18px}
 #interpreter.active{background:#edfff8;border-color:#78cdb1}
@@ -99,8 +99,7 @@ button,input,select,#controls button,#interpreter button{background:rgba(235,241
 .wide #stage.left .tile{left:max(10px,env(safe-area-inset-left));right:auto}
 .wide #stage.low .tile{bottom:max(12px,env(safe-area-inset-bottom));top:auto}
 .wide #stage.left:not(.low) #floatControls{right:10px;left:auto;justify-content:flex-end}
-.wide #stage.low #overlay{width:min(70%,680px);left:37%}
-.wide #stage.low.left #overlay{left:63%}
+
 #overlay{pointer-events:none}
 .wide #stage video{touch-action:manipulation}
 .wide #stage video.tile{touch-action:none}
@@ -115,7 +114,7 @@ button,input,select,#controls button,#interpreter button{background:rgba(235,241
 #wideTools,#reactions{display:flex;align-items:center;justify-content:center;gap:4px;margin:5px auto;width:fit-content;max-width:100%;background:#14223880;border:1px solid #ffffff45;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:24px;padding:2px}
 #wideTools button,#reactions button{background:transparent;color:white;min-height:40px;padding:5px 9px;font-size:14px}
 #reactions{flex-wrap:wrap;gap:0}
-#reactions button,#wideTools #react{font-size:21px;padding:3px 7px}
+
 #bursts{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:5}
 #bursts span{position:absolute;bottom:18%;left:50%;font-size:clamp(25px,5vh,42px);animation:rise 1.65s ease-out both;filter:drop-shadow(0 2px 5px #0003)}
 @keyframes rise{0%{transform:scale(.35);opacity:0}18%{opacity:1;transform:translate(calc(var(--drift)*.5),-9vh) scale(1.2)}100%{opacity:0;transform:translate(var(--drift),-56vh) scale(.8)}}
@@ -126,17 +125,101 @@ button,input,select,#controls button,#interpreter button{background:rgba(235,241
 .wide #closeChat{display:block;margin-left:auto;padding:3px 12px;min-height:36px}
 .wide #chat{max-height:min(32vh,max(0px,calc(var(--visible,100vh) - 115px)))}
 @media(max-height:450px){.wide #floatControls button{min-height:34px;padding:4px 9px}#overlay{bottom:4px}#subtitles{max-height:36vh}#wideVoice{min-height:30px}#reactions{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);width:max-content}}
+/* Compact live call layout */
+#contacts{padding:20px;background:linear-gradient(125deg,#17264b,#184762);border:1px solid #ffffff80;color:white;box-shadow:0 10px 28px #1837542b;border-radius:24px}
+#contacts .row,#sheet>.row{justify-content:space-between}
+#contacts button{background:#ffffff16;color:white;border:1px solid #ffffff42}
+#contacts .primary,#contacts #pair{background:#8af4db;color:#0b353f;width:100%;font-weight:700}
+#forget{font-size:12px;padding:4px 10px;min-height:34px}
+#contactHint{color:#d4e6f7;margin:10px 0 16px}
+#person{max-width:100%;overflow-wrap:anywhere}
+#contacts.ringing{background:linear-gradient(130deg,#103753,#087668)}
+#contacts.ringing #person:before{content:'';display:inline-block;width:12px;height:12px;background:#8af4db;box-shadow:0 0 0 5px #8af4db33;border-radius:50%;margin:0 12px 2px 5px}
+body:has(#contacts:not([hidden])) #intro svg{display:none}
+body:has(#contacts:not([hidden])) #intro{padding:14px 16px}
+body:has(#contacts:not([hidden])) #intro h1{font-size:20px;margin:0 0 6px}
+body:has(#contacts:not([hidden])) #intro p{font-size:13px}
+#contacts.ringing #answer{width:auto;flex:1}
+#inviteHint{overflow-wrap:anywhere}
+#nickname{margin-bottom:8px}
+#home{display:block;margin:12px auto}
+#contacts:not([hidden])~.row #create{background:#ffffff99;color:#214c86;box-shadow:none}
+.wide main>#sheet:not([hidden]),.wide main>#request:not([hidden]){display:block!important;position:fixed;bottom:max(12px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(94%,420px);max-height:76dvh;overflow:auto;overscroll-behavior:contain;z-index:16;margin:0;padding:16px;background:#edf5ffed;backdrop-filter:blur(22px);border:1px solid white;box-shadow:0 6px 36px #02112145;border-radius:26px}
+.wide main>#request:not([hidden]){z-index:25}
+#sheetClose{border-radius:50%;padding:6px;width:38px;min-height:38px}
+#sheet #controls{justify-content:flex-start}
+#sheet #controls button,#sheet #language{background:#fff}
+#sheet #leave,#sheet #mic{display:none}
+#sheet #options label{padding:6px 0}
+#sheet #speakStatus{display:block;margin:12px 0}
+#sheet #uiLanguage{margin:12px 0 0}
+.wide #stage #overlay{width:100%;left:0;transform:none;bottom:max(8px,env(safe-area-inset-bottom));padding:0 max(10px,env(safe-area-inset-right)) 0 max(10px,env(safe-area-inset-left))}
+.wide #stage.low video.tile{bottom:calc(138px + env(safe-area-inset-bottom))}
+.wide #stage #floatControls{gap:4px}
+.wide #floatControls button{background:#07152c66;color:white;box-shadow:none;font-size:12px;border:1px solid #ffffff36;min-height:39px;min-width:40px;padding:6px 10px;backdrop-filter:blur(16px)}
+.wide #floatControls #wideEnd{background:#e33654e8}
+#captionLayer{width:min(72%,460px);margin-right:auto;text-align:left}
+.left #captionLayer{margin-right:0;margin-left:auto;text-align:right}
+#subtitles{max-height:min(44vh,calc(100dvh - 225px));scrollbar-width:none}
+#subtitles>div{--tint:#ffb5da;display:block;position:relative;margin:5px auto 5px 0;padding:.52em 2.6em .6em .75em;text-align:start;border-radius:17px 17px 17px 5px;background:linear-gradient(120deg,#08122d96,#14273870);border:1px solid #ffffff32;box-shadow:inset 0 1px #ffffff12,0 2px 8px #09162519;line-height:1.3}
+#subtitles>div.hindi{--tint:#9fdcff}
+#subtitles>div:is(.hindi,.indo){border-inline-start:2px solid var(--tint)}
+.left #subtitles>div{margin-right:0;margin-left:auto;border-radius:17px 17px 5px 17px}
+#subtitles small{display:block;color:var(--tint);font-size:.76em;font-weight:650;margin-bottom:.2em}
+#subtitles small:before{content:'';display:inline-block;width:.55em;height:.55em;border-radius:50%;background:currentColor;margin-right:.5em;vertical-align:.1em}
+#subtitles small .replay{position:absolute;right:.24em;top:50%;transform:translateY(-50%);margin:0;padding:0;min-width:0;min-height:0;width:2em;height:2em;font-size:1.25em;background:#ffffff20;border:1px solid #ffffff32;box-shadow:none}
+#subtitles .replay:after{content:'';position:absolute;inset:-6px}
+#subtitles b,#subtitles span.secondary{margin-top:.15em;color:#a0f7d7}
+#subtitlesJump{margin-inline:0}
+.left #subtitlesJump{margin-left:auto}
+#wideTools,#reactions{display:grid;width:min(100%,420px);margin:5px auto 0;gap:1px;align-items:stretch;background:#0b162c87;backdrop-filter:blur(18px) saturate(135%);border:1px solid #ffffff38;box-shadow:inset 0 1px #ffffff19;grid-template-columns:repeat(5,minmax(0,1fr));border-radius:28px;padding:4px}
+#reactions{grid-template-columns:repeat(8,minmax(0,1fr));background:linear-gradient(120deg,#111a324d,#09172a38);padding:0;position:static;transform:none}
+#reactions button,#wideTools button{min-width:0;border:none;background:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;margin:0;color:white;border-radius:20px;line-height:1.18;text-shadow:0 1px 3px #0008}
+#reactions button{font-size:19px;min-height:38px;padding:0;touch-action:manipulation}
+#reactions button:active{transform:scale(1.35);background:#ffffff38}
+#wideTools button{font-size:clamp(10px,2.8vw,12px);padding:5px 1px;min-height:54px;overflow-wrap:anywhere;width:auto}
+#wideTools button:before{content:'';display:block;width:22px;height:22px;background:currentColor;margin:0 auto 4px;mask:var(--icon) center/contain no-repeat;-webkit-mask:var(--icon) center/contain no-repeat}
+#wideTools #wideSpeak,#wideTools #wideVoice.live{background:#88f3db;color:#092d39;text-shadow:none}
+#wideTools #wideSpeak:disabled{opacity:1;background:#ffe3a7}
+#wideTools #wideMute.muted{color:#ffafbf;background:#631e375e}
+#wideNotice:not(:empty){width:fit-content;max-width:95%;margin:4px auto;padding:4px 12px;border-radius:18px;color:white;font-size:12px;background:#15213fb8}
+@media(max-height:480px){.wide #stage.low video.tile{bottom:112px}#wideTools button:before{height:18px;width:18px;margin-bottom:1px}#wideTools button{min-height:37px;font-size:10px;padding:2px}#reactions button{min-height:31px;font-size:17px}#subtitles{max-height:calc(100dvh - 166px)}#captionLayer{width:68%}}
+#wideMute{--icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20stroke%3D%22black%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.8%22%20fill%3D%22none%22%20d%3D%22M9%205a3%203%200%200%201%206%200v6a3%203%200%200%201-6%200z%20M5%2010v1a7%207%200%200%200%2014%200v-1%20M12%2018v4%20M9%2022h6%22%2F%3E%3C%2Fsvg%3E")}
+#wideSpeak{--icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20stroke%3D%22black%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.8%22%20fill%3D%22none%22%20d%3D%22M3%2010v4%20M7.5%206v12%20M12%202v20%20M16.5%207v10%20M21%2010v4%22%2F%3E%3C%2Fsvg%3E")}
+#wideChat{--icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20stroke%3D%22black%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.8%22%20fill%3D%22none%22%20d%3D%22M21%2011c0%205-4%209-9%209l-4-.7L3%2021l1.5-5A9%209%200%201%201%2021%2011%20M8%2010h8%20M8%2014h5%22%2F%3E%3C%2Fsvg%3E")}
+#wideVoice{--icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20stroke%3D%22black%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.8%22%20fill%3D%22none%22%20d%3D%22M3%209h4l5-5v16l-5-5H3z%20M16%208q4%204%200%208%20M19%205q6%207%200%2014%22%2F%3E%3C%2Fsvg%3E")}
+#more{--icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20stroke%3D%22black%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.8%22%20fill%3D%22none%22%20d%3D%22M4%206h5m4%200h7M4%2017h10m4%200h2M9%206a2%202%200%201%200%204%200a2%202%200%201%200-4%200M14%2017a2%202%200%201%200%204%200a2%202%200%201%200-4%200%22%2F%3E%3C%2Fsvg%3E")}
 </style>
 <main>
 <header><strong>Dengar <b>Connect</b></strong><small id="badge">1:1 · Video</small><button id="uiLanguage" type="button" hidden aria-label="Change interface language">English</button></header>
 <section id="intro"><svg viewBox="0 0 280 116" aria-hidden="true"><rect x="10" y="8" width="154" height="82" rx="30" fill="#e3eeff"/><path d="M48 80l-15 19 38-14" fill="#e3eeff"/><g fill="#236ce5"><rect x="52" y="28" width="50" height="40" rx="11"/><path d="M108 41l20-11v36l-20-11z"/></g><rect x="137" y="44" width="132" height="62" rx="24" fill="#1963db"/><path d="M242 91l7 23-28-14" fill="#1963db"/><path d="M169 70h67m-67 12h43" stroke="#fff" stroke-width="6" stroke-linecap="round"/><circle cx="242" cy="24" r="9" fill="#45d9b0"/></svg><h1 id="title">Panggilan pribadi</h1>
 <p id="notice">Tanpa instalasi. Kamera dan mikrofon aktif setelah kamu mengizinkan akses. Suara kamu dapat dikirim ke layanan pengenal suara di ponsel lawan bicara untuk diterjemahkan. Dengar tidak merekam panggilan. Bergabung hanya jika setuju dan mengenal pengirim tautan.</p>
 <small id="privacy">Koneksi langsung dapat memperlihatkan alamat IP kepada lawan bicara. Buka di Chrome atau Safari. Gunakan earphone.</small></section>
-<section id="invite" hidden><div class="row"><input id="url" readonly aria-label="Invitation"><button id="share">Share link</button></div><small>One guest · 10 minutes to connect · Return here after sharing</small></section>
+<section id="contacts" hidden>
+ <div class="row"><strong id="person"></strong><button id="forget" hidden></button></div>
+ <p id="contactHint"></p>
+ <button class="primary" id="direct" hidden>Video call</button>
+ <button id="pair" hidden>＋ Pair a contact</button>
+ <div id="verify" hidden><input id="nickname" placeholder="Contact name" maxlength="32" aria-label="Contact name"><button id="save" class="primary">Codes match · Save contact</button></div>
+ <div class="row"><button id="answer" class="primary" hidden></button><button id="decline" hidden></button></div>
+</section>
+<button id="home" hidden></button>
+<section id="invite" hidden><div class="row"><input id="url" readonly aria-label="Invitation"><button id="share">Share link</button></div><small id="inviteHint">One guest · 10 minutes to connect · Return here after sharing</small></section>
 <div id="status" role="status"></div>
 <div class="row"><button id="create" class="primary" hidden>Create invitation</button><button id="preview" class="primary">Pratinjau kamera</button><button id="join" class="primary" hidden>Gabung</button></div>
-<section id="stage" hidden><video id="remote" autoplay playsinline></video><video id="self" muted autoplay playsinline></video><div id="floatControls"><button hidden id="expand" aria-label="Full screen">⛶</button><button id="fit">↔</button><button id="wideSettings" type="button" aria-label="Voice settings">⚙</button><button id="wideMute">Mic</button><button id="wideEnd">End</button></div>
-<div id="bursts" aria-hidden="true"></div><div id="overlay"><div id="captionLayer"><div id="subtitles"></div><button class="jump" id="subtitlesJump" aria-live="polite" hidden></button><div id="reactions" hidden></div></div><div id="wideTools"><button id="react" aria-expanded="false">😊</button><button id="wideSpeak" type="button">🎙 Speak</button><button id="wideChat"></button></div><button id="wideVoice" type="button"></button></div></section>
+<section id="stage" hidden><video id="remote" autoplay playsinline></video><video id="self" muted autoplay playsinline></video><div id="floatControls"><button hidden id="expand" aria-label="Full screen">⛶</button><button id="fit">↔</button><button id="wideSettings" type="button" aria-label="Voice settings">⚙</button><button id="wideEnd">End</button></div>
+<div id="bursts" aria-hidden="true"></div><div id="overlay"><div id="captionLayer"><div id="subtitles"></div><button class="jump" id="subtitlesJump" aria-live="polite" hidden></button></div>
+<div id="reactions"></div>
+<div id="wideNotice" role="status"></div>
+<div id="wideTools">
+ <button id="wideMute">Mic</button><button id="wideChat"></button>
+ <button id="wideSpeak" type="button">Speak</button>
+ <button id="wideVoice" type="button"></button><button id="more"></button>
+</div></div></section>
+<aside id="sheet" hidden>
+ <div class="row"><strong id="sheetTitle"></strong><button id="sheetClose">✕</button></div>
+ <div id="sheetContent"></div>
+</aside>
 <section id="controls" class="row" hidden><button id="mic">Mikrofon</button><button id="cam">Kamera</button><button id="flip">Balik</button><button hidden id="ask">Minta balik</button><button id="play" hidden>▶ Audio</button><button id="leave">Akhiri</button></section>
 <div id="speakControl" hidden><button id="speakButton" class="primary" type="button"></button><small id="speakStatus" role="status"></small></div>
 <section id="voicePanel" hidden aria-label="Voice settings"><div class="row"><strong id="voicePanelTitle">Voice settings</strong><button id="voicePanelClose" type="button" aria-label="Close">✕</button></div><label id="sizeLabel" for="captionSize"></label><input type="range" id="captionSize" min="12" max="24" value="15"><output id="sizeValue">15 px</output><small id="wideHelp"></small><label id="speedLabel" for="voiceSpeed">Speech speed</label><input id="voiceSpeed" type="range" min="0.6" max="1.4" step="0.05" value="0.95"><output id="speedValue">0.95×</output><label id="voiceChoiceLabel" for="voiceChoice">Playback voice</label><select id="voiceChoice"><option value="">Device default</option></select><small id="voiceChoiceHelp">Choose an available voice on this device. Voices and gender options depend on the device.</small></section>
@@ -148,8 +231,8 @@ button,input,select,#controls button,#interpreter button{background:rgba(235,241
 <label hidden id="headsetLabel"><input type="checkbox" id="headphones"> <span id="headsetText"></span></label>
 </section>
 <nav id="tabs" hidden><button id="cc" aria-pressed="true">Terjemahan</button><button id="talk" aria-pressed="false"><span id="chatTitle">Pesan</span> <span id="count"></span></button></nav>
-<section id="captions" hidden><div class="row"><select id="language" aria-label="Caption direction" hidden><option value="HINDI">Default · Indonesian → Hindi</option><option value="ENGLISH">Indonesian → English</option><option value="URDU">Indonesian → Urdu</option><option value="OFF">Captions off</option></select></div>
-<div id="options" hidden><label><input id="boost" type="checkbox" checked> Soft voice</label> <label><input id="reply" type="checkbox"> Send my Hindi as Indonesian</label></div><small id="outState"></small><div id="history"></div><button class="jump" id="historyJump" aria-live="polite" hidden></button><small id="state"></small><div id="words"></div><div id="latin"></div><small id="credit">Powered by Google Translate</small></section>
+<section id="captions" hidden><div id="translationSettings"><div class="row"><select id="language" aria-label="Caption direction" hidden><option value="HINDI">Default · Indonesian → Hindi</option><option value="ENGLISH">Indonesian → English</option><option value="URDU">Indonesian → Urdu</option><option value="OFF">Captions off</option></select></div>
+<div id="options" hidden><label><input id="boost" type="checkbox" checked> Soft voice</label> <label><input id="reply" type="checkbox"> Send my Hindi as Indonesian</label></div><small id="outState"></small></div><div id="history"></div><button class="jump" id="historyJump" aria-live="polite" hidden></button><small id="state"></small><div id="words"></div><div id="latin"></div><small id="credit">Powered by Google Translate</small></section>
 <section id="messages" hidden><button id="closeChat"></button><div id="chat" data-empty="Belum ada pesan"></div><form class="row" id="send"><input id="message" maxlength="400" placeholder="Ketik pesan"><button id="submit">Kirim</button></form></section>
 </main>
 <script>
@@ -170,23 +253,30 @@ function setup(config){
  txt('notice','Share a one-use link with someone you trust. Ask for consent before joining. Your phone’s speech provider may process call audio online. Translation runs on this phone. Direct calls expose network addresses to each other.');
  txt('privacy','Keep this screen open during calls. Headphones recommended. Direct connections only. No recording by Dengar.');
  txt('preview','Preview camera');txt('join','Join call');txt('mic','Mic');txt('cam','Camera');txt('leave','End');txt('submit','Send');$('message').placeholder='Type a message';
- show('preview',false);show('create');show('language');
+ show('preview',false);show('create');show('language');hostContact();
 }
+let contactKey='',contactMode='',incoming=null,checking=false,inboxTimer,called=false;
+const keyOK=x=>typeof x==='string'&&/^[a-f0-9]{48}$/.test(x);
 if(!host){
  show('uiLanguage');
  const parts=location.hash.slice(1).split('.');
- if(parts.length!==2||!parts.every(x=>/^[a-f0-9]{48}$/.test(x))){
+ if(parts.length===3&&parts[0]==='pair'&&parts.slice(1).every(keyOK)){
+  room=parts[1];token=parts[2];guestPage('pair');
+ }else if(!location.hash&&savedGuest()){
+  guestPage('waiting');checkInbox();
+ }else if(parts.length!==2||!parts.every(keyOK)){
   show('preview',false);statusText(local('Incomplete link. Ask for a new invitation.','Tautan tidak lengkap. Minta tautan baru.'));
  }else{room=parts[0];token=parts[1]}
 }
-async function signal(op,sdp){
+async function signal(op,sdp,extra={}){
  const bytes=op==='create'?crypto.getRandomValues(new Uint8Array(16)):null;
  const requestId=bytes?Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join(''):undefined;
- const body=JSON.stringify({op,id:room,token,sdp,requestId});
+ const body=JSON.stringify({op,id:room,token,sdp,requestId,...extra});
  for(let attempt=0;attempt<(op==='create'?2:1);attempt++){
   try{
    const response=await fetch(base+'/signal',{method:'POST',headers:{'Content-Type':'application/json'},body,signal:AbortSignal.timeout(op==='create'?90000:12000)});
    if(!response.ok){
+    if(response.status===410&&op==='poll'&&called)throw Error(local('No answer or call expired. Try again.','Tidak dijawab atau panggilan berakhir. Coba lagi.'));
     if(op==='create'&&attempt===0&&response.status>=500)continue;
     throw Error(response.status===410||response.status===409?local('Invite expired or already used.','Tautan kedaluwarsa atau sudah digunakan.'):local('Call server unavailable.','Server tidak tersedia.'));
    }
@@ -200,15 +290,127 @@ async function signal(op,sdp){
  }
 }
 $('create').onclick=async()=>{
- $('create').disabled=true;
+ $('create').disabled=true;show('contacts',false);
  statusText('Starting server if needed. This can take about a minute…');
  try{
  const r=await signal('create');room=r.id;token=r.owner;
  $('url').value=base+'/#'+room+'.'+r.guest;
  show('invite');show('create',false);show('preview');show('intro',false);
  statusText('Share the link, then preview and join.');
- }catch{statusText('Server unavailable. Check your connection and server settings, then try again.');$('create').disabled=false}
+ }catch{statusText('Server unavailable. Check your connection and server settings, then try again.');$('create').disabled=false;show('contacts')}
 };
+// Only the paired browser and host retain this random mailbox address.
+function savedGuest(){
+ try{const value=localStorage.getItem('dengar-contact');return keyOK(value)?value:''}catch{return ''}
+}
+function hostContact(){
+ const entry=DengarCall.contact?.()||'';
+ contactKey=entry.slice(0,48);
+ show('contacts');show('pair',!contactKey);show('forget',!!contactKey);show('direct',!!contactKey);
+ txt('forget','Forget');
+ txt('person',contactKey?entry.slice(49):'Your contact');
+ txt('contactHint',contactKey?'Starts your camera and mic. Your contact can answer on the saved Dengar page.':'Pair once to call without sending a new invitation each time.');
+}
+function homeButton(){
+ txt('home',host?'Back to Connect':local('Back to contacts','Kembali ke kontak'));show('home');
+}
+$('home').onclick=()=>{
+ if(host){if(room&&!ended)signal('close').catch(()=>{});DengarCall.home()}
+ else location.replace(base+'/');
+};
+$('forget').onclick=()=>{
+ if(!confirm(local('Forget this contact on this device?','Hapus kontak di perangkat ini?')))return;
+ if(host){if(DengarCall.saveContact(''))hostContact()}
+ else{localStorage.removeItem('dengar-contact');location.reload()}
+};
+$('pair').onclick=async()=>{
+ $('pair').disabled=true;show('create',false);statusText('Creating a private pairing link…');
+ try{
+  const r=await signal('create',null,{pairing:true});room=r.id;token=r.owner;
+  $('url').value=base+'/#pair.'+room+'.'+r.guest;
+  show('intro',false);show('pair',false);show('invite');homeButton();
+  txt('inviteHint','One-time pairing · Expires in 10 minutes');
+  txt('contactHint','Send this link privately. Ask her to open it in her usual browser and tap Pair.');
+  statusText('Waiting for your contact…');
+  while(!contactKey){
+   const result=await signal('pairStatus');
+   if(keyOK(result.mailbox)){contactKey=result.mailbox;break}
+   await new Promise(resolve=>setTimeout(resolve,3000));
+  }
+  show('invite',false);show('verify');statusText('Compare this code with her before saving');
+  txt('person',contactKey.slice(-6).toUpperCase());
+  txt('contactHint','Only save if she sees the same code. Otherwise return to Connect.');
+ }catch{statusText('Pairing unavailable or expired. Return to Connect to try again.');homeButton()}
+};
+$('save').onclick=()=>{
+ const name=$('nickname').value.trim()||'My contact';
+ if(!keyOK(contactKey)||!DengarCall.saveContact(contactKey+':'+name))return statusText('Could not save contact.');
+ $('home').click();
+};
+function guestPage(mode){
+ contactMode=mode;
+ $('contacts').classList.toggle('ringing',mode==='ring');
+ const pair=mode==='pair',ring=mode==='ring',code=mode==='code';
+ show('contacts');show('preview',false);show('forget',!pair&&!ring);show('answer',pair||ring);show('decline',ring);
+ document.title=ring?local('Incoming call · Dengar','Panggilan masuk · Dengar'):'Dengar Connect';
+ txt('person',pair?local('Pair this browser','Pasangkan browser ini'):ring?local('Incoming video call','Panggilan video masuk'):code?savedGuest().slice(-6).toUpperCase():local('Ready for calls','Siap menerima panggilan'));
+ txt('forget',local('Forget','Hapus'));
+ txt('answer',pair?local('Pair','Pasangkan'):local('Answer with camera & mic','Jawab dengan kamera & mikrofon'));
+ txt('decline',local('Decline','Tolak'));
+ txt('contactHint',pair?local('Only pair with someone you know. A private contact key will be saved in this browser.','Pasangkan hanya dengan orang yang Anda kenal. Kunci kontak pribadi disimpan di browser ini.'):
+ ring?local('Your paired contact is calling.','Kontak Anda menelepon.'):
+ (code?local('Compare this code with the caller. ','Cocokkan kode dengan penelepon. '):'')+local('Bookmark this page. Keep it open to receive calls in this browser.','Tandai halaman ini. Biarkan terbuka untuk menerima panggilan di browser ini.'));
+}
+async function checkInbox(){
+ if(checking||called||ended||!savedGuest())return;
+ clearTimeout(inboxTimer);checking=true;
+ try{
+  if(document.hidden)return;
+  const r=await signal('inbox',null,{token:savedGuest()});
+  if(called)return;
+  statusText('');
+  incoming=keyOK(r.id)&&keyOK(r.guest)?r:null;
+  if(incoming)guestPage('ring');
+  else if(contactMode==='ring')guestPage('waiting');
+ }catch{if(!called)statusText(local('Reconnecting…','Menghubungkan kembali…'))}
+ finally{checking=false;if(!called&&!ended)inboxTimer=setTimeout(checkInbox,4000)}
+}
+document.addEventListener('visibilitychange',()=>{if(!host&&['waiting','ring','code'].includes(contactMode)&&!document.hidden)checkInbox()});
+$('answer').onclick=async()=>{
+ if(contactMode==='pair'){
+  if(savedGuest()&&!confirm(local('Replace the saved contact in this browser?','Ganti kontak yang disimpan di browser ini?')))return;
+  $('answer').disabled=true;
+  try{
+   const r=await signal('claim');
+   if(!keyOK(r.mailbox))throw Error();
+   localStorage.setItem('dengar-contact',r.mailbox);
+   history.replaceState(null,'','/');room=token=undefined;
+   guestPage('code');checkInbox();
+  }catch{statusText(local('Pairing failed. Allow browser storage and ask for a new pairing link.','Gagal memasangkan. Izinkan penyimpanan browser dan minta tautan baru.'))}
+  $('answer').disabled=false;
+ }else if(incoming){
+  room=incoming.id;token=incoming.guest;await directCall();
+ }
+};
+$('decline').onclick=async()=>{
+ if(!incoming)return;
+ const r=incoming;incoming=null;guestPage('waiting');
+ try{await signal('decline',null,{id:r.id,token:r.guest})}catch{statusText(local('Could not decline.','Tidak dapat menolak.'))}
+};
+$('direct').onclick=()=>directCall();
+async function directCall(){
+ if(called)return;
+ called=true;document.title='Dengar Connect';clearTimeout(inboxTimer);show('contacts',false);show('create',false);
+ try{
+  statusText(local('Connecting…','Menghubungkan…'));
+  if(host){
+   const r=await signal('create',null,{contact:contactKey});room=r.id;token=r.owner;
+  }
+  await $('preview').onclick();
+  if(!stream){if(!host)signal('decline').catch(()=>{});closeCall($('status').textContent);return}
+  await $('join').onclick();
+ }catch{closeCall(local('Call unavailable. Try again.','Panggilan tidak tersedia. Coba lagi.'))}
+}
 $('share').onclick=()=>DengarCall.share($('url').value);
 $('preview').onclick=async()=>{
  $('preview').disabled=true;
@@ -216,7 +418,7 @@ $('preview').onclick=async()=>{
  audio=new AudioContext();await audio.resume();
  stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:{facingMode:'user',width:{ideal:640},height:{ideal:480},frameRate:{ideal:20}}});
  $('self').srcObject=stream;
- show('intro',false);show('preview',false);show('join');show('stage');show('controls');show('invite',host);
+ show('intro',false);show('preview',false);show('join');show('stage');show('controls');show('invite',host&&!called);
  statusText(local('Preview only · Tap Join call when ready','Pratinjau saja · Ketuk Gabung jika siap'));
  }catch(e){stream?.getTracks().forEach(t=>t.stop());audio?.close();statusText(e.name+' · '+local('Check camera, microphone and other calls. Retry.','Periksa izin kamera dan mikrofon. Coba Chrome atau Safari.'));$('preview').disabled=false}
 };
@@ -231,7 +433,7 @@ function closeCall(reason){
  if(channel?.readyState==='open')channel.send(JSON.stringify({type:'bye'}));
  peer?.close();stream?.getTracks().forEach(t=>t.stop());audio?.close();
  for(const id of ['stage','tabs','controls','captions','messages','join','preview','invite'])show(id,false);
- statusText(reason);txt('title',local('Call ended','Panggilan selesai'));
+ if(host||called)homeButton();statusText(reason);txt('title',local('Call ended','Panggilan selesai'));
 }
 $('leave').onclick=()=>closeCall(local('Call ended · Go back for a new invitation','Panggilan selesai'));
 window.addEventListener('pagehide',e=>{if(!e.persisted)closeCall('')});
@@ -339,7 +541,8 @@ function chatLabel(){
  const n=$('count').textContent;
  txt('wideChat',local('Chat','Pesan')+(n?' · '+n:''));
  txt('closeChat',local('Close chat','Tutup pesan')+' ×');
- $('react').setAttribute('aria-label',local('Send a reaction','Kirim reaksi'));
+ txt('more',local('More','Lainnya'));
+ $('sheetClose').setAttribute('aria-label',local('Close','Tutup'));
 }
 function keyboardSpace(){
  if(!chatting||!window.visualViewport)return;
@@ -354,7 +557,7 @@ function wideChat(on){
  chatting=on;
  document.body.classList.toggle('chatting',on);
  if(on){
-  closeReactions();panel(true);keyboardSpace();$('message').focus();
+  closeSheet();panel(true);keyboardSpace();$('message').focus();
  }else{
   $('message').blur();panel(false);latest('subtitles');
  }
@@ -371,7 +574,7 @@ let lastIncoming=-Infinity,lastOutgoing=-Infinity;
 function burst(emoji,mine){
  if(!emojis.includes(emoji)||ended||channel?.readyState!=='open')return;
  const now=Date.now();
- if(now-(mine?lastOutgoing:lastIncoming)<400)return;
+ if(now-(mine?lastOutgoing:lastIncoming)<85)return;
  if(mine){lastOutgoing=now;emit({type:'reaction',emoji})}else lastIncoming=now;
  for(const dx of [-76,63,-39,34,0]){
   const flake=document.createElement('span');
@@ -380,14 +583,9 @@ function burst(emoji,mine){
   $('bursts').append(flake);setTimeout(()=>flake.remove(),2000);
  }
 }
-function closeReactions(){show('reactions',false);$('react').setAttribute('aria-expanded','false')}
-$('react').onclick=()=>{
- if(!$('reactions').hidden)return closeReactions();
- show('reactions');$('react').setAttribute('aria-expanded','true');
-};
 for(const emoji of emojis){
  const button=document.createElement('button');button.textContent=emoji;
- button.onclick=()=>{closeReactions();burst(emoji,true)};
+ button.onclick=()=>burst(emoji,true);
  $('reactions').append(button);
 }
 function arrange(){
@@ -437,14 +635,14 @@ $('stage').onclick=e=>{
  if(!expanded||![$('stage'),$(swapped?'self':'remote')].includes(e.target))return;
  if(chatting)return wideChat(false);
  if(!$('voicePanel').hidden)return show('voicePanel',false);
- if(!$('reactions').hidden)return closeReactions();
+ if(!$('sheet').hidden)return closeSheet();
  const reveal=$('captionLayer').hidden;
- show('captionLayer',reveal);show('react',reveal);
+ show('captionLayer',reveal);
  if(reveal)latest('subtitles');
 };
 function fullView(on){
  if(on&&!expanded){priorChat=!$('messages').hidden;panel(false);chatLabel()}
- if(!on&&expanded){wideChat(false);panel(priorChat);show('captionLayer');show('react');closeReactions();endDrag();show('voicePanel',false)}
+ if(!on&&expanded){wideChat(false);panel(priorChat);show('captionLayer');closeSheet();endDrag();show('voicePanel',false)}
 
  expanded=!!on&&!ended;
  document.body.classList.toggle('wide',expanded);
@@ -460,24 +658,48 @@ function fullView(on){
 }
 $('expand').onclick=()=>fullView(!expanded);
 $('fit').onclick=()=>{fitVideo=!fitVideo;fullView(true)};
-$('wideVoice').onclick=()=>{fullView(false);$('interpreter').scrollIntoView({block:'center'})};
+// Move the actual controls, preserving consent and the current language and audio state.
+const slots=[];
+function closeSheet(){
+ for(const [el,slot] of slots)slot.replaceWith(el);
+ slots.length=0;show('sheet',false);
+}
+function sheet(voice){
+ closeSheet();wideChat(false);show('voicePanel',false);
+ txt('sheetTitle',voice?local('Translated voice','Suara terjemahan'):local('Call controls','Kontrol panggilan'));
+ const ids=voice?['interpreter']:['controls','translationSettings','speakStatus','state',...(host?[]:['uiLanguage'])];
+ for(const id of ids){
+  const el=$(id),slot=document.createElement('span');
+  el.before(slot);slots.push([el,slot]);$('sheetContent').append(el);
+ }
+ show('sheet');$('sheet').scrollTop=0;
+}
+function dismissWide(){
+ if(!$('voicePanel').hidden)show('voicePanel',false);
+ else if(!$('sheet').hidden)closeSheet();
+ else if(chatting)wideChat(false);
+ else fullView(false);
+}
+$('more').onclick=()=>sheet(false);
+$('sheetClose').onclick=closeSheet;
+$('wideVoice').onclick=()=>sheet(true);
 $('wideMute').onclick=()=>$('mic').click();
 $('wideEnd').onclick=()=>$('leave').click();
 txt('wideEnd',local('End','Akhiri'));
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&expanded&&!host)fullView(false)});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&expanded){if(chatting)wideChat(false);else fullView(false)}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&expanded)dismissWide()});
 function subtitle(words,latin,meta,final,mine=false,id='',replayText='',replayLang='',reviewId=''){
  const box=$('subtitles'), follow=!expanded||nearEnd(box);
  if(!mine&&subDraft){subDraft.remove();subDraft=null}
  if(!words)return;
  const row=document.createElement('div'),stamp=document.createElement('small'),line=document.createElement('div');
- stamp.textContent=meta;line.dir='auto';highlight(line,words);row.append(stamp,line);
+ stamp.textContent=(mine?local('You','Anda'):local('Partner','Teman'))+' · '+meta.replace(/^(You|Anda) · /,'');line.dir='auto';highlight(line,words);row.append(stamp,line);
  if(latin){const roman=document.createElement('b');highlight(roman,latin);row.append(roman)}
  addEnglish(row,id);
  attachHinglish(row,reviewId);
  if(final)replayControl(stamp,replayText,replayLang);
  if(!final)subDraft=row;
- if(mine)row.className='out';
+ row.className=(mine?'out ':'')+(mine===host?'hindi':'indo');
  box.append(row);
  while(box.childElementCount>100)box.firstElementChild.remove();
  if(follow)box.scrollTop=box.scrollHeight;
@@ -556,6 +778,7 @@ function applyMute(){
 }
 function syncMic(){
  const enabled=micOn&&!guard;
+ $('wideMute').classList.toggle('muted',!enabled);
  for(const track of stream?.getAudioTracks()||[])track.enabled=enabled;
  const label=(!micOn?local('Mic off','Mic mati'):guard?local('Mic paused','Mic jeda'):local('Mic on','Mic aktif'));
  txt('mic',label);txt('wideMute',label);
@@ -587,7 +810,10 @@ function voiceUI(){
  txt('voiceProblem',live?issue:'');
  show('retryVoice',live&&!!(voiceError||captionFault.find(Boolean)));
  txt('retryVoice',local('Retry','Coba lagi'));
- txt('wideVoice',requested?local('Partner requests translated voice · Tap to review','Teman meminta suara terjemahan · Ketuk untuk meninjau'):(live&&issue?issue+' · ':'')+label+' · '+($('language').value==='OFF'?local('Captions off','Teks mati'):($('state').textContent||local('Captions','Teks'))));
+ $('wideVoice').classList.toggle('live',live);
+ $('wideVoice').setAttribute('aria-label',requested?local('Partner requests translated voice · Tap to review','Teman meminta suara terjemahan · Ketuk untuk meninjau'):label+' · '+speaking);
+ txt('wideVoice',requested?local('Accept','Terima'):live&&issue?local('Retry','Ulang'):live?local('Voice on','Aktif'):localYes?local('Waiting','Tunggu'):local('Voice','Suara'));
+ txt('wideNotice',requested?local('Partner requests translated voice','Permintaan suara terjemahan'):live&&issue?issue:holdAudio||localYes&&!live?label:'');
  show('headsetLabel',localYes);
  txt('headsetText',local('Wearing headphones · Keep mic on while reading','Pakai earphone · Mikrofon tetap aktif saat dibacakan'));
  txt('voiceHelp',live?local('Wait for each phrase. Check uncertain captions. Turn off on both sides to hear original voices.','Tunggu tiap kalimat. Periksa teks yang belum pasti. Matikan di kedua sisi untuk mendengar suara asli.'):
@@ -718,7 +944,7 @@ function disconnectedVoice(){
  if(localYes||voiceLive||holdAudio){
   holdAudio=true;voiceLive=false;applyMute();stopSpeech();
   txt('voiceStatus',local('Link lost · Muted · Rejoin call','Koneksi hilang · Dibisukan · Gabung ulang'));
-  txt('wideVoice',$('voiceStatus').textContent);
+  txt('wideNotice',$('voiceStatus').textContent);
  }
  $('voiceButton').disabled=true;
 }
@@ -885,7 +1111,8 @@ function speakState(send,state){
  $('speakButton').disabled=busy||ended;
  $('wideSpeak').disabled=busy||ended;
  const label=state==='Preparing'?local('Preparing…','Menyiapkan…'):state==='Listening'?local('Listening…','Mendengarkan…'):state==='Processing'?local('Translating…','Menerjemahkan…'):local('🎙 Speak','🎙 Bicara');
- txt('speakButton',label);txt('wideSpeak',label);
+ txt('speakButton',label);txt('wideSpeak',state==='Listening'?local('Listening','Menyimak'):busy?'•••':local('Speak','Bicara'));
+ txt('wideNotice',state==='Try again'?local('Tap Speak to retry','Ketuk Bicara lagi'):'');
  txt('speakStatus',state==='Try again'?local('Could not capture speech. Tap to try again.','Ucapan tidak tertangkap. Ketuk untuk mencoba lagi.'):state==='Listening'?local('Speak naturally. Listening stops after your sentence.','Bicara seperti biasa. Mendengarkan berhenti setelah kalimat selesai.'):'');
 }
 $('speakButton').onclick=()=>{
@@ -898,10 +1125,14 @@ $('speakButton').onclick=()=>{
   speakState(false,'Preparing');emit({type:'speak',on:true});
  }
 };
-$('wideSpeak').onclick=()=>$('speakButton').onclick();
+$('wideSpeak').onclick=()=>{
+ $('speakButton').onclick();
+ if(!$('wideSpeak').disabled){sheet(false)}
+};
 $('uiLanguage').onclick=()=>{
  if(host)return;
  guestEnglish=!guestEnglish;
+ if(contactMode&&!called)guestPage(contactMode);
  document.documentElement.lang=guestEnglish?'en':'id';
  txt('uiLanguage',guestEnglish?'Bahasa Indonesia':'English');
  $('uiLanguage').setAttribute('aria-label',guestEnglish?'Switch interface to Indonesian':'Ubah bahasa tampilan ke Inggris');
@@ -934,7 +1165,8 @@ $('uiLanguage').onclick=()=>{
  if(camera.startsWith('Kamera')||camera.startsWith('Camera'))txt('cam',(guestEnglish?'Camera':'Kamera')+camera.replace(/^(Kamera|Camera)/,''));
  if(ended)txt('title',local('Call ended','Panggilan selesai'));
  if(typeof micOn!=='undefined'){
-  const label=!micOn?local('Mic off','Mic mati'):guard?local('Mic paused','Mic jeda'):local('Mic on','Mic aktif');
+  $('wideMute').classList.toggle('muted',!micOn||guard);
+ const label=!micOn?local('Mic off','Mic mati'):guard?local('Mic paused','Mic jeda'):local('Mic on','Mic aktif');
   txt('mic',label);txt('wideMute',label);
   txt('wideEnd',local('End','Akhiri'));
   txt('expand',expanded?local('↙ Exit','↙ Kembali'):local('⛶ Full screen','⛶ Layar penuh'));
@@ -991,14 +1223,16 @@ $('play').onclick=async()=>{applyMute();await audio.resume();await $('remote').p
 async function description(d){
  await peer.setLocalDescription(d);
  if(peer.iceGatheringState!=='complete')await new Promise(resolve=>{
-  const timer=setTimeout(resolve,5500);
+  // A slow network may still be gathering public routes at 5.5 seconds.
+  const timer=setTimeout(resolve,11000);
   peer.onicegatheringstatechange=()=>{if(peer.iceGatheringState==='complete'){clearTimeout(timer);resolve()}};
  });
  await signal('send',peer.localDescription.sdp);
 }
 async function receive(type){
  while(!ended&&Date.now()<limit){
-  const {sdp}=await signal('poll');
+  const {sdp,declined}=await signal('poll');
+  if(declined){closeCall(local('Call declined','Panggilan ditolak'));return}
   if(ended)return;
   if(sdp){await peer.setRemoteDescription({type,sdp});return}
   await new Promise(r=>setTimeout(r,1500));
@@ -1018,13 +1252,13 @@ $('join').onclick=async()=>{
  peer.onconnectionstatechange=()=>{
   if(ended)return;
   const s=peer.connectionState;
-  if(s==='connected'){if(connected)restoreCall();connected=true;clearTimeout(watch);statusText(local('Connected · Direct','Terhubung · Langsung'));if(host&&$('tabs').hidden)show('captions')}
+  if(s==='connected'){if(connected){restoreCall();voiceUI()}connected=true;clearTimeout(watch);statusText(local('Connected · Direct','Terhubung · Langsung'));if(host&&$('tabs').hidden)show('captions')}
   if(s==='failed')closeCall(local('Direct connection failed. Try another Wi-Fi or mobile network.','Koneksi gagal. Coba jaringan lain.'));
   if(s==='disconnected'&&voiceLive){stopSpeech();applyMute()}
-  if(s==='disconnected')statusText(local('Reconnecting…','Menyambungkan kembali…'));
+  if(s==='disconnected'){statusText(local('Reconnecting…','Menyambungkan kembali…'));txt('wideNotice',$('status').textContent)}
  };
  stream.getTracks().forEach(t=>peer.addTrack(t,stream));
- statusText(local('Waiting for guest…','Menunggu lawan bicara…'));
+ statusText(called&&host?'Calling · Waiting for your contact to answer…':local('Waiting for guest…','Menunggu lawan bicara…'));
  if(host){peer.ondatachannel=e=>data(e.channel);await receive('offer');if(ended)return;await description(await peer.createAnswer())}
  else{data(peer.createDataChannel('captions'));await description(await peer.createOffer());await receive('answer')}
  if(!connected&&!ended)watch=setTimeout(()=>closeCall(local('No direct route. Try another network.','Tidak terhubung. Coba jaringan lain.')),35000);
