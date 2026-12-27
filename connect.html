@@ -91,6 +91,41 @@ button,input,select,#controls button,#interpreter button{background:rgba(235,241
 #subtitles .replay{background:#ffffffdc;color:#12223e}
 @keyframes panelIn{from{transform:translateX(-100%)}to{transform:translateX(0)}}
 @media(prefers-reduced-motion:reduce){#voicePanel{animation:none}}
+/* Full-screen call tools */
+.wide #stage.swap #self{inset:0;width:100%;height:100%;max-width:none;max-height:none;border:none;border-radius:0;background:#040b15;object-fit:contain}
+.wide #stage.swap #self.fill{object-fit:cover}
+.wide #stage video.tile{position:absolute;z-index:3;width:min(23%,136px);height:min(23%,180px);object-fit:cover;border:1px solid #ffffff96;border-radius:16px;touch-action:none;cursor:grab;box-shadow:0 4px 20px #0005;user-select:none}
+.wide #stage .tile{top:max(12px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right))}
+.wide #stage.left .tile{left:max(10px,env(safe-area-inset-left));right:auto}
+.wide #stage.low .tile{bottom:max(12px,env(safe-area-inset-bottom));top:auto}
+.wide #stage.left:not(.low) #floatControls{right:10px;left:auto;justify-content:flex-end}
+.wide #stage.low #overlay{width:min(70%,680px);left:37%}
+.wide #stage.low.left #overlay{left:63%}
+#overlay{pointer-events:none}
+.wide #stage video{touch-action:manipulation}
+.wide #stage video.tile{touch-action:none}
+.wide #stage #self.tile{right:max(10px,env(safe-area-inset-right))}
+.wide #stage.left #self.tile{right:auto}
+.wide #stage.low #self.tile{top:auto}
+#overlay button,#subtitles>div{pointer-events:auto}
+#subtitles>div{background:linear-gradient(120deg,#24364b80,#07162666);border:1px solid #ffffff42;box-shadow:inset 0 1px #ffffff20,0 2px 10px #0001;text-shadow:0 1px 4px #000,0 0 2px #000;padding:5px 10px;margin:3px auto;font-size:var(--caption-size,15px);line-height:1.25;backdrop-filter:blur(6px) saturate(130%);-webkit-backdrop-filter:blur(6px) saturate(130%)}
+#subtitles mark{text-shadow:none}
+#subtitles>div{display:flex;flex-direction:column}#subtitles small{font-size:.74em;order:1}
+#subtitles .replay{margin:0 0 0 5px;min-height:32px;min-width:34px;padding:2px;background:#ffffff52;font-size:14px}
+#wideTools,#reactions{display:flex;align-items:center;justify-content:center;gap:4px;margin:5px auto;width:fit-content;max-width:100%;background:#14223880;border:1px solid #ffffff45;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:24px;padding:2px}
+#wideTools button,#reactions button{background:transparent;color:white;min-height:40px;padding:5px 9px;font-size:14px}
+#reactions{flex-wrap:wrap;gap:0}
+#reactions button,#wideTools #react{font-size:21px;padding:3px 7px}
+#bursts{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:5}
+#bursts span{position:absolute;bottom:18%;left:50%;font-size:clamp(25px,5vh,42px);animation:rise 1.65s ease-out both;filter:drop-shadow(0 2px 5px #0003)}
+@keyframes rise{0%{transform:scale(.35);opacity:0}18%{opacity:1;transform:translate(calc(var(--drift)*.5),-9vh) scale(1.2)}100%{opacity:0;transform:translate(var(--drift),-56vh) scale(.8)}}
+@media(prefers-reduced-motion:reduce){#bursts span{animation:none}#bursts span:not(:last-child){display:none}}
+#closeChat{display:none}
+.wide.chatting main>#messages:not([hidden]){display:block!important;position:fixed;bottom:var(--keyboard,0px);left:50%;transform:translateX(-50%);width:min(100%,600px);z-index:15;margin:0;padding:10px 12px max(12px,env(safe-area-inset-bottom));background:#f4f9ffe0}
+.wide.chatting #overlay{display:none}
+.wide #closeChat{display:block;margin-left:auto;padding:3px 12px;min-height:36px}
+.wide #chat{max-height:min(32vh,max(0px,calc(var(--visible,100vh) - 115px)))}
+@media(max-height:450px){.wide #floatControls button{min-height:34px;padding:4px 9px}#overlay{bottom:4px}#subtitles{max-height:36vh}#wideVoice{min-height:30px}#reactions{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);width:max-content}}
 </style>
 <main>
 <header><strong>Dengar <b>Connect</b></strong><small id="badge">1:1 · Video</small><button id="uiLanguage" type="button" hidden aria-label="Change interface language">English</button></header>
@@ -101,10 +136,10 @@ button,input,select,#controls button,#interpreter button{background:rgba(235,241
 <div id="status" role="status"></div>
 <div class="row"><button id="create" class="primary" hidden>Create invitation</button><button id="preview" class="primary">Pratinjau kamera</button><button id="join" class="primary" hidden>Gabung</button></div>
 <section id="stage" hidden><video id="remote" autoplay playsinline></video><video id="self" muted autoplay playsinline></video><div id="floatControls"><button hidden id="expand" aria-label="Full screen">⛶</button><button id="fit">↔</button><button id="wideSettings" type="button" aria-label="Voice settings">⚙</button><button id="wideMute">Mic</button><button id="wideEnd">End</button></div>
-<div id="overlay"><div id="subtitles"></div><button class="jump" id="subtitlesJump" aria-live="polite" hidden></button><button id="wideSpeak" type="button">🎙 Speak</button><button id="wideVoice" type="button"></button></div></section>
+<div id="bursts" aria-hidden="true"></div><div id="overlay"><div id="captionLayer"><div id="subtitles"></div><button class="jump" id="subtitlesJump" aria-live="polite" hidden></button><div id="reactions" hidden></div></div><div id="wideTools"><button id="react" aria-expanded="false">😊</button><button id="wideSpeak" type="button">🎙 Speak</button><button id="wideChat"></button></div><button id="wideVoice" type="button"></button></div></section>
 <section id="controls" class="row" hidden><button id="mic">Mikrofon</button><button id="cam">Kamera</button><button id="flip">Balik</button><button hidden id="ask">Minta balik</button><button id="play" hidden>▶ Audio</button><button id="leave">Akhiri</button></section>
 <div id="speakControl" hidden><button id="speakButton" class="primary" type="button"></button><small id="speakStatus" role="status"></small></div>
-<section id="voicePanel" hidden aria-label="Voice settings"><div class="row"><strong id="voicePanelTitle">Voice settings</strong><button id="voicePanelClose" type="button" aria-label="Close">✕</button></div><label id="speedLabel" for="voiceSpeed">Speech speed</label><input id="voiceSpeed" type="range" min="0.6" max="1.4" step="0.05" value="0.95"><output id="speedValue">0.95×</output><label id="voiceChoiceLabel" for="voiceChoice">Playback voice</label><select id="voiceChoice"><option value="">Device default</option></select><small id="voiceChoiceHelp">Choose an available voice on this device. Voices and gender options depend on the device.</small></section>
+<section id="voicePanel" hidden aria-label="Voice settings"><div class="row"><strong id="voicePanelTitle">Voice settings</strong><button id="voicePanelClose" type="button" aria-label="Close">✕</button></div><label id="sizeLabel" for="captionSize"></label><input type="range" id="captionSize" min="12" max="24" value="15"><output id="sizeValue">15 px</output><small id="wideHelp"></small><label id="speedLabel" for="voiceSpeed">Speech speed</label><input id="voiceSpeed" type="range" min="0.6" max="1.4" step="0.05" value="0.95"><output id="speedValue">0.95×</output><label id="voiceChoiceLabel" for="voiceChoice">Playback voice</label><select id="voiceChoice"><option value="">Device default</option></select><small id="voiceChoiceHelp">Choose an available voice on this device. Voices and gender options depend on the device.</small></section>
 <div id="request" hidden><span id="question">Balik kamera Anda?</span> <button id="yes">Ya</button> <button id="no">Tidak</button></div>
 <section id="interpreter" hidden>
 <div class="row"><button id="voiceButton" aria-pressed="false"></button><button id="voiceSettings" type="button">⚙</button><button id="retryVoice" hidden></button></div>
@@ -115,7 +150,7 @@ button,input,select,#controls button,#interpreter button{background:rgba(235,241
 <nav id="tabs" hidden><button id="cc" aria-pressed="true">Terjemahan</button><button id="talk" aria-pressed="false"><span id="chatTitle">Pesan</span> <span id="count"></span></button></nav>
 <section id="captions" hidden><div class="row"><select id="language" aria-label="Caption direction" hidden><option value="HINDI">Default · Indonesian → Hindi</option><option value="ENGLISH">Indonesian → English</option><option value="URDU">Indonesian → Urdu</option><option value="OFF">Captions off</option></select></div>
 <div id="options" hidden><label><input id="boost" type="checkbox" checked> Soft voice</label> <label><input id="reply" type="checkbox"> Send my Hindi as Indonesian</label></div><small id="outState"></small><div id="history"></div><button class="jump" id="historyJump" aria-live="polite" hidden></button><small id="state"></small><div id="words"></div><div id="latin"></div><small id="credit">Powered by Google Translate</small></section>
-<section id="messages" hidden><div id="chat" data-empty="Belum ada pesan"></div><form class="row" id="send"><input id="message" maxlength="400" placeholder="Ketik pesan"><button id="submit">Kirim</button></form></section>
+<section id="messages" hidden><button id="closeChat"></button><div id="chat" data-empty="Belum ada pesan"></div><form class="row" id="send"><input id="message" maxlength="400" placeholder="Ketik pesan"><button id="submit">Kirim</button></form></section>
 </main>
 <script>
 'use strict';
@@ -229,7 +264,7 @@ function panel(chat){
  show('captions',!chat);show('messages',chat);
  $('cc').setAttribute('aria-pressed',String(!chat));
  $('talk').setAttribute('aria-pressed',String(chat));
- if(chat)txt('count','');
+ if(chat){txt('count','');chatLabel()}
  if(chat)$('chat').scrollTop=$('chat').scrollHeight;
  else latest('history');
 }
@@ -299,10 +334,121 @@ const lanes=[null,null];
 
 // Full-screen is implemented on the stage, not the video element, to keep subtitles visible.
 let expanded=false,fitVideo=false,subDraft=null;
+let chatting=false,swapped=false,drag=null,priorChat=false;
+function chatLabel(){
+ const n=$('count').textContent;
+ txt('wideChat',local('Chat','Pesan')+(n?' · '+n:''));
+ txt('closeChat',local('Close chat','Tutup pesan')+' ×');
+ $('react').setAttribute('aria-label',local('Send a reaction','Kirim reaksi'));
+}
+function keyboardSpace(){
+ if(!chatting||!window.visualViewport)return;
+ const v=window.visualViewport;
+ $('messages').style.setProperty('--keyboard',Math.max(0,innerHeight-v.height-v.offsetTop)+'px');
+ $('messages').style.setProperty('--visible',v.height+'px');
+}
+window.visualViewport?.addEventListener('resize',keyboardSpace);
+window.visualViewport?.addEventListener('scroll',keyboardSpace);
+function wideChat(on){
+ if(on===chatting)return;
+ chatting=on;
+ document.body.classList.toggle('chatting',on);
+ if(on){
+  closeReactions();panel(true);keyboardSpace();$('message').focus();
+ }else{
+  $('message').blur();panel(false);latest('subtitles');
+ }
+}
+$('wideChat').onclick=()=>wideChat(true);
+$('closeChat').onclick=()=>wideChat(false);
+$('captionSize').oninput=()=>{
+ const follow=nearEnd($('subtitles')),n=Math.max(12,Math.min(24,Number($('captionSize').value)||15));
+ $('subtitles').style.setProperty('--caption-size',n+'px');txt('sizeValue',n+' px');
+ if(follow)latest('subtitles');
+};
+const emojis=['❤️','😂','😍','👏','👍','😘','😮','😢'];
+let lastIncoming=-Infinity,lastOutgoing=-Infinity;
+function burst(emoji,mine){
+ if(!emojis.includes(emoji)||ended||channel?.readyState!=='open')return;
+ const now=Date.now();
+ if(now-(mine?lastOutgoing:lastIncoming)<400)return;
+ if(mine){lastOutgoing=now;emit({type:'reaction',emoji})}else lastIncoming=now;
+ for(const dx of [-76,63,-39,34,0]){
+  const flake=document.createElement('span');
+  flake.textContent=emoji;flake.style.setProperty('--drift',dx+'px');
+  flake.style.animationDelay=Math.abs(dx)*3+'ms';
+  $('bursts').append(flake);setTimeout(()=>flake.remove(),2000);
+ }
+}
+function closeReactions(){show('reactions',false);$('react').setAttribute('aria-expanded','false')}
+$('react').onclick=()=>{
+ if(!$('reactions').hidden)return closeReactions();
+ show('reactions');$('react').setAttribute('aria-expanded','true');
+};
+for(const emoji of emojis){
+ const button=document.createElement('button');button.textContent=emoji;
+ button.onclick=()=>{closeReactions();burst(emoji,true)};
+ $('reactions').append(button);
+}
+function arrange(){
+ $('stage').classList.toggle('swap',swapped);
+ for(const id of ['self','remote']){
+  const video=$(id),tile=expanded&&(swapped?id==='remote':id==='self');
+  video.classList.toggle('tile',tile);
+  video.classList.toggle('fill',!fitVideo);
+ }
+}
+function endDrag(){
+ if(!drag)return;
+ drag.video.style.translate='';drag=null;
+}
+for(const video of [$('self'),$('remote')]){
+ let moved=false;
+ video.onclick=e=>{
+  if(!expanded||!video.classList.contains('tile'))return;
+  e.stopPropagation();
+  if(!moved){swapped=!swapped;arrange()}
+ };
+ video.onpointerdown=e=>{
+  moved=false;
+  if(!expanded||drag||!video.classList.contains('tile'))return;
+  video.setPointerCapture(e.pointerId);
+  drag={video,id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};
+ };
+ video.onpointermove=e=>{
+  if(!drag||drag.id!==e.pointerId)return;
+  const x=e.clientX-drag.x,y=e.clientY-drag.y;
+  if(Math.hypot(x,y)>7)drag.moved=true;
+  if(drag.moved)video.style.translate=x+'px '+y+'px';
+ };
+ video.onpointercancel=video.onlostpointercapture=endDrag;
+ video.onpointerup=e=>{
+  if(!drag||drag.id!==e.pointerId)return;
+  const stage=$('stage'),r=stage.getBoundingClientRect();
+  if(drag.moved){
+   moved=true;
+   stage.classList.toggle('left',e.clientX<r.left+r.width/2);
+   stage.classList.toggle('low',e.clientY>r.top+r.height/2);
+  }
+  endDrag();
+ };
+}
+$('stage').onclick=e=>{
+ if(!expanded||![$('stage'),$(swapped?'self':'remote')].includes(e.target))return;
+ if(chatting)return wideChat(false);
+ if(!$('voicePanel').hidden)return show('voicePanel',false);
+ if(!$('reactions').hidden)return closeReactions();
+ const reveal=$('captionLayer').hidden;
+ show('captionLayer',reveal);show('react',reveal);
+ if(reveal)latest('subtitles');
+};
 function fullView(on){
+ if(on&&!expanded){priorChat=!$('messages').hidden;panel(false);chatLabel()}
+ if(!on&&expanded){wideChat(false);panel(priorChat);show('captionLayer');show('react');closeReactions();endDrag();show('voicePanel',false)}
+
  expanded=!!on&&!ended;
  document.body.classList.toggle('wide',expanded);
- $('remote').classList.toggle('fill',!fitVideo);
+ arrange();
  txt('expand',expanded?local('↙ Exit','↙ Kembali'):local('⛶ Full screen','⛶ Layar penuh'));
  $('expand').setAttribute('aria-label',$('expand').textContent);
  txt('fit',fitVideo?local('Fill','Penuhi'):local('Fit','Pas'));
@@ -319,7 +465,7 @@ $('wideMute').onclick=()=>$('mic').click();
 $('wideEnd').onclick=()=>$('leave').click();
 txt('wideEnd',local('End','Akhiri'));
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&expanded&&!host)fullView(false)});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&expanded)fullView(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&expanded){if(chatting)wideChat(false);else fullView(false)}});
 function subtitle(words,latin,meta,final,mine=false,id='',replayText='',replayLang='',reviewId=''){
  const box=$('subtitles'), follow=!expanded||nearEnd(box);
  if(!mine&&subDraft){subDraft.remove();subDraft=null}
@@ -329,7 +475,7 @@ function subtitle(words,latin,meta,final,mine=false,id='',replayText='',replayLa
  if(latin){const roman=document.createElement('b');highlight(roman,latin);row.append(roman)}
  addEnglish(row,id);
  attachHinglish(row,reviewId);
- if(final)replayControl(row,replayText,replayLang);
+ if(final)replayControl(stamp,replayText,replayLang);
  if(!final)subDraft=row;
  if(mine)row.className='out';
  box.append(row);
@@ -349,6 +495,9 @@ let playbackRate=0.95,voiceListCode='',availableVoices=[];
 const voiceChoices=Object.create(null);
 function voiceLanguage(){return host?(languages[$('language').value]||'hi-IN'):'id-ID'}
 function voicePanelLabels(){
+ chatLabel();
+ txt('sizeLabel',local('Full-screen caption size','Ukuran teks layar penuh'));
+ txt('wideHelp',local('Tap the video to hide or show captions. Drag the small video to a corner or tap to swap views.','Ketuk video untuk menyembunyikan atau menampilkan teks. Geser video kecil ke sudut atau ketuk untuk bertukar tampilan.'));
  txt('voicePanelTitle',local('Voice settings','Pengaturan suara'));
  txt('speedLabel',local('Speech speed','Kecepatan bicara'));
  txt('voiceChoiceLabel',local('Playback voice','Pilihan suara'));
@@ -594,6 +743,7 @@ function data(c){
   if(typeof e.data!=='string'||e.data.length>12000)return;
   let m;try{m=JSON.parse(e.data)}catch{return}
   if(!m)return;
+  if(m.type==='reaction'){burst(m.emoji,false);return}
   if(m.type==='voice'||m.type==='voiceError'){voicePacket(m);return}
   if(m.type==='retryReplies'&&host&&voiceLive){replyMode();return}
   if(m.type==='speak'&&host){
@@ -646,7 +796,7 @@ function data(c){
    captionFault[0]=m.failed?'Terjemahan gagal. Coba lagi.':'';
    voiceUI();
   }
-  if(m.type==='chat'){put('chat',m.text.slice(0,400),local('Guest','Teman'));if($('messages').hidden)txt('count',String(Math.min(100,Number($('count').textContent)+1)))}
+  if(m.type==='chat'){put('chat',m.text.slice(0,400),local('Guest','Teman'));if(expanded?!chatting:$('messages').hidden){txt('count',String(Math.min(100,Number($('count').textContent)+1)));chatLabel()}}
  };
 }
 $('send').onsubmit=e=>{e.preventDefault();const message=$('message').value.trim();if(message&&channel?.readyState==='open'){emit({type:'chat',text:message});$('message').value='';put('chat',message,local('You','Anda'),'',true)}};
