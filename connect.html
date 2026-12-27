@@ -82,6 +82,13 @@ button,input,select,#controls button,#interpreter button{background:rgba(235,241
 @keyframes voiceRequestPulse{0%,100%{box-shadow:0 0 0 2px #b83e77,0 0 0 5px #efabc666}50%{box-shadow:0 0 0 4px #b83e77,0 0 0 10px #efabc622}}
 #voiceButton.request-pending,#wideVoice.request-pending{outline:2px solid #a52a68;outline-offset:2px;animation:voiceRequestPulse 1.3s ease-in-out infinite}
 @media(prefers-reduced-motion:reduce){#voiceButton.request-pending,#wideVoice.request-pending{animation:none}}
+#voicePanel{position:fixed;z-index:20;left:0;top:0;bottom:0;width:min(85vw,320px);margin:0;padding:22px;background:rgba(250,252,255,.95);box-shadow:8px 0 35px #12223e40;overflow:auto;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);animation:panelIn .2s ease-out}
+.wide main>#voicePanel:not([hidden]){display:block!important}
+#voicePanel label{display:block;font-size:14px;margin:20px 0 6px}
+#voicePanel input[type=range],#voicePanel select{width:100%}
+#voicePanel small{display:block;margin-top:12px}
+@keyframes panelIn{from{transform:translateX(-100%)}to{transform:translateX(0)}}
+@media(prefers-reduced-motion:reduce){#voicePanel{animation:none}}
 </style>
 <main>
 <header><strong>Dengar <b>Connect</b></strong><small id="badge">1:1 · Video</small><button id="uiLanguage" type="button" hidden aria-label="Change interface language">English</button></header>
@@ -91,13 +98,14 @@ button,input,select,#controls button,#interpreter button{background:rgba(235,241
 <section id="invite" hidden><div class="row"><input id="url" readonly aria-label="Invitation"><button id="share">Share link</button></div><small>One guest · 10 minutes to connect · Return here after sharing</small></section>
 <div id="status" role="status"></div>
 <div class="row"><button id="create" class="primary" hidden>Create invitation</button><button id="preview" class="primary">Pratinjau kamera</button><button id="join" class="primary" hidden>Gabung</button></div>
-<section id="stage" hidden><video id="remote" autoplay playsinline></video><video id="self" muted autoplay playsinline></video><div id="floatControls"><button hidden id="expand" aria-label="Full screen">⛶</button><button id="fit">↔</button><button id="wideMute">Mic</button><button id="wideEnd">End</button></div>
+<section id="stage" hidden><video id="remote" autoplay playsinline></video><video id="self" muted autoplay playsinline></video><div id="floatControls"><button hidden id="expand" aria-label="Full screen">⛶</button><button id="fit">↔</button><button id="wideSettings" type="button" aria-label="Voice settings">⚙</button><button id="wideMute">Mic</button><button id="wideEnd">End</button></div>
 <div id="overlay"><div id="subtitles"></div><button class="jump" id="subtitlesJump" aria-live="polite" hidden></button><button id="wideSpeak" type="button">🎙 Speak</button><button id="wideVoice" type="button"></button></div></section>
 <section id="controls" class="row" hidden><button id="mic">Mikrofon</button><button id="cam">Kamera</button><button id="flip">Balik</button><button hidden id="ask">Minta balik</button><button id="play" hidden>▶ Audio</button><button id="leave">Akhiri</button></section>
 <div id="speakControl" hidden><button id="speakButton" class="primary" type="button"></button><small id="speakStatus" role="status"></small></div>
+<section id="voicePanel" hidden aria-label="Voice settings"><div class="row"><strong id="voicePanelTitle">Voice settings</strong><button id="voicePanelClose" type="button" aria-label="Close">✕</button></div><label id="speedLabel" for="voiceSpeed">Speech speed</label><input id="voiceSpeed" type="range" min="0.6" max="1.4" step="0.05" value="0.95"><output id="speedValue">0.95×</output><label id="voiceChoiceLabel" for="voiceChoice">Playback voice</label><select id="voiceChoice"><option value="">Device default</option></select><small id="voiceChoiceHelp">Choose an available voice on this device. Voices and gender options depend on the device.</small></section>
 <div id="request" hidden><span id="question">Balik kamera Anda?</span> <button id="yes">Ya</button> <button id="no">Tidak</button></div>
 <section id="interpreter" hidden>
-<div class="row"><button id="voiceButton" aria-pressed="false"></button><button id="retryVoice" hidden></button></div>
+<div class="row"><button id="voiceButton" aria-pressed="false"></button><button id="voiceSettings" type="button">⚙</button><button id="retryVoice" hidden></button></div>
 <span id="voiceStatus" role="status"></span><small id="voiceProblem"></small>
 <p id="voiceHelp"></p>
 <label hidden id="headsetLabel"><input type="checkbox" id="headphones"> <span id="headsetText"></span></label>
@@ -181,7 +189,7 @@ for(const [id,kind] of [['cam','video'],['mic','audio']])$(id).onclick=()=>{
  txt(id,(kind==='audio'?local('Mic','Mikrofon'):local('Camera','Kamera'))+(track.enabled?' ✓':' ✕'));
 };
 function closeCall(reason){
- if(ended)return;ended=true;voiceLive=false;applyMute();stopSpeech();fullView(false);show('interpreter',false);clearTimeout(watch);show('request',false);
+ if(ended)return;ended=true;voiceLive=false;applyMute();stopSpeech();fullView(false);show('interpreter',false);show('voicePanel',false);clearTimeout(watch);show('request',false);
  if(host){listen(false,'OFF');listen(true,'OFF');if(room)signal('close').catch(()=>{})}
  if(channel?.readyState==='open')channel.send(JSON.stringify({type:'bye'}));
  peer?.close();stream?.getTracks().forEach(t=>t.stop());audio?.close();
@@ -310,6 +318,63 @@ let micOn=true,guard=false,guardTimer,watchSpeech,voiceSerial=0,playingVoice=0,u
 let peerVoiceError='',captionFault=['',''],speechQueue=[],lastSpokenId='',voiceError='',waitingId=0;
 let activeSpeech=null,failedSpeech=null;
 const languages={HINDI:'hi-IN',ENGLISH:'en-IN',URDU:'ur-IN'};
+let playbackRate=0.95,voiceListCode='',availableVoices=[];
+const voiceChoices=Object.create(null);
+function voiceLanguage(){return host?(languages[$('language').value]||'hi-IN'):'id-ID'}
+function voicePanelLabels(){
+ txt('voicePanelTitle',local('Voice settings','Pengaturan suara'));
+ txt('speedLabel',local('Speech speed','Kecepatan bicara'));
+ txt('voiceChoiceLabel',local('Playback voice','Pilihan suara'));
+ txt('voiceChoiceHelp',local('Choose an available voice on this device. Voice options depend on the device.','Pilih suara yang tersedia di perangkat ini. Pilihan suara bergantung pada perangkat.'));
+ $('voicePanelClose').setAttribute('aria-label',local('Close','Tutup'));
+ $('voiceSettings').setAttribute('aria-label',local('Voice settings','Pengaturan suara'));
+ $('wideSettings').setAttribute('aria-label',local('Voice settings','Pengaturan suara'));
+ $('voicePanel').setAttribute('aria-label',local('Voice settings','Pengaturan suara'));
+ txt('speedValue',playbackRate.toFixed(2)+'×');
+}
+function receiveVoices(code,voices){
+ if(code!==voiceLanguage()||!Array.isArray(voices))return;
+ voiceListCode=code;
+ availableVoices=voices.filter(v=>v&&typeof v.id==='string'&&typeof v.name==='string').slice(0,100);
+ const select=$('voiceChoice');
+ select.textContent='';
+ const option=document.createElement('option');
+ option.value='';option.textContent=local('Device default','Bawaan perangkat');select.append(option);
+ for(const v of availableVoices){
+  const choice=document.createElement('option');choice.value=v.id;
+  choice.textContent=v.name+(v.network?local(' · online',' · daring'):'');
+  select.append(choice);
+ }
+ const chosen=voiceChoices[code]||'';
+ select.value=availableVoices.some(v=>v.id===chosen)?chosen:'';
+ if(chosen&&!select.value)delete voiceChoices[code];
+}
+function refreshVoices(){
+ const code=voiceLanguage();
+ voiceListCode='';
+ receiveVoices(code,[]);
+ if(host){if(typeof DengarCall.voices==='function')DengarCall.voices(code);return}
+ try{
+  const synth=window.speechSynthesis;
+  const list=synth?.getVoices()||[];
+  receiveVoices(code,list.filter(v=>v.lang&&v.lang.toLowerCase().split(/[-_]/)[0]==='id')
+   .map(v=>({id:v.voiceURI||v.name,name:v.name||v.voiceURI,network:!v.localService})));
+ }catch{receiveVoices(code,[])}
+}
+function openVoicePanel(){
+ voicePanelLabels();show('voicePanel');$('voiceSpeed').value=String(playbackRate);refreshVoices();
+}
+$('voiceSettings').onclick=openVoicePanel;
+$('wideSettings').onclick=openVoicePanel;
+$('voicePanelClose').onclick=()=>show('voicePanel',false);
+$('voiceSpeed').oninput=()=>{
+ const value=Number($('voiceSpeed').value);
+ if(Number.isFinite(value))playbackRate=Math.max(0.6,Math.min(1.4,value));
+ txt('speedValue',playbackRate.toFixed(2)+'×');
+};
+$('voiceChoice').onchange=()=>{voiceChoices[voiceLanguage()]=$('voiceChoice').value};
+if(!host&&window.speechSynthesis?.addEventListener)
+ window.speechSynthesis.addEventListener('voiceschanged',()=>{if(!$('voicePanel').hidden)refreshVoices()});
 function applyMute(){
  $('remote').muted=ended||holdAudio||localYes;
 }
@@ -389,12 +454,13 @@ function nextSpeech(){
  guardMic(true);voiceUI();
  watchSpeech=setTimeout(()=>voiceDone(id,false),Math.min(90000,12000+job.text.length*180));
  try{
-  if(host){DengarCall.say(id,job.lang,job.text);return}
+  if(host){DengarCall.say(id,job.lang,job.text,playbackRate,voiceChoices[job.lang]||'');return}
   const synth=window.speechSynthesis;
   if(!synth||!window.SpeechSynthesisUtterance)throw Error('no speech');
   const u=utterance=new SpeechSynthesisUtterance(job.text);
-  u.lang='id-ID';u.rate=0.97;
-  const voice=synth.getVoices().find(v=>/^id([-_]|$)/i.test(v.lang));
+  u.lang='id-ID';u.rate=playbackRate;
+  const selected=voiceChoices['id-ID']||'';
+  const voice=synth.getVoices().find(v=>/^id([-_]|$)/i.test(v.lang)&&(v.voiceURI||v.name)===selected);
   if(voice)u.voice=voice;
   u.onend=()=>voiceDone(id,true);
   u.onerror=()=>voiceDone(id,false);
@@ -623,7 +689,7 @@ if(!host){
  show('options');txt('flip','Flip');txt('ask','Ask to flip');txt('question','Switch your camera?');txt('yes','Switch');txt('no','Dismiss');
 }
 $('reply').onchange=replyMode;
-$('language').onchange=host?selectMode:selectGuest;
+$('language').onchange=()=>{if(host)selectMode();else selectGuest();if(!$('voicePanel').hidden)refreshVoices()};
 let lastSpeakState='Ready';
 function speakState(send,state){
  if(host&&!send){emit({type:'speakState',state});return}
@@ -689,6 +755,8 @@ $('uiLanguage').onclick=()=>{
   txt('fit',fitVideo?local('Fill','Penuhi'):local('Fit','Pas'));
   speakState(false,lastSpeakState);
   voiceUI();
+  voicePanelLabels();
+  if(!$('voicePanel').hidden)refreshVoices();
   for(const name of ['history','subtitles'])if(!$(name+'Jump').hidden)updateJump(name,true);
  }
 };
