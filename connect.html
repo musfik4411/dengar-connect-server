@@ -87,6 +87,8 @@ button,input,select,#controls button,#interpreter button{background:rgba(235,241
 #voicePanel label{display:block;font-size:14px;margin:20px 0 6px}
 #voicePanel input[type=range],#voicePanel select{width:100%}
 #voicePanel small{display:block;margin-top:12px}
+.replay{min-height:38px;min-width:38px;padding:4px 8px;margin:4px 4px 0;background:rgba(238,244,250,.85);font-size:16px;border-radius:50%}
+#subtitles .replay{background:#ffffffdc;color:#12223e}
 @keyframes panelIn{from{transform:translateX(-100%)}to{transform:translateX(0)}}
 @media(prefers-reduced-motion:reduce){#voicePanel{animation:none}}
 </style>
@@ -250,7 +252,30 @@ function addEnglish(row,id){
  row.translationId=id;row.secondary=line;row.append(line);
  setTimeout(()=>{if(row.translationId===id&&line.textContent==='…')line.textContent=local('Unavailable','Tidak tersedia')},95000);
 }
-function put(list,text,meta,latin='',mine=false,id=''){
+function replayControl(row,words,lang){
+ if(!words||!lang||words==='[Translation unavailable]')return;
+ const button=document.createElement('button');
+ button.type='button';button.className='replay';button.textContent='🔊';
+ button.setAttribute('aria-label',local('Replay translation','Putar ulang terjemahan'));
+ button.onclick=()=>replayTranslation(words,lang);
+ row.append(button);
+}
+function attachHinglish(row,id){
+ if(!id)return;
+ row.reviewId=id;
+ const line=document.createElement('b');
+ line.textContent=local('Translating Hinglish…','Menerjemahkan Hinglish…');
+ row.reviewLine=line;row.append(line);
+}
+function reviewHinglish(id,roman){
+ for(const box of [$('history'),$('subtitles')]){
+  const follow=nearEnd(box);
+  const row=Array.from(box.children).find(r=>r.reviewId===id);
+  if(row&&row.reviewLine)highlight(row.reviewLine,roman?sentence(roman):local('Hinglish unavailable','Hinglish tidak tersedia'));
+  if(follow)box.scrollTop=box.scrollHeight;
+ }
+}
+function put(list,text,meta,latin='',mine=false,id='',replayText='',replayLang='',reviewId=''){
  const box=$(list),follow=list==='history'?!$('captions').hidden&&nearEnd(box):box.scrollHeight-box.scrollTop-box.clientHeight<28;
  const item=document.createElement('div'),stamp=document.createElement('small');
  stamp.textContent=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'})+' · '+meta;
@@ -259,7 +284,7 @@ function put(list,text,meta,latin='',mine=false,id=''){
  if(list==='history'&&mine!==host)body.className='guestSpeech';
  item.append(body);
  if(latin){const roman=document.createElement('b');highlight(roman,latin);item.append(roman)}
- addEnglish(item,id);item.append(stamp);box.append(item);
+ addEnglish(item,id);attachHinglish(item,reviewId);replayControl(item,replayText,replayLang);item.append(stamp);box.append(item);
  while(box.childElementCount>100)box.firstElementChild.remove();
  if(follow)box.scrollTop=box.scrollHeight;
  if(list==='history')updateJump(list,!follow,true);
@@ -295,7 +320,7 @@ $('wideEnd').onclick=()=>$('leave').click();
 txt('wideEnd',local('End','Akhiri'));
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&expanded&&!host)fullView(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&expanded)fullView(false)});
-function subtitle(words,latin,meta,final,mine=false,id=''){
+function subtitle(words,latin,meta,final,mine=false,id='',replayText='',replayLang='',reviewId=''){
  const box=$('subtitles'), follow=!expanded||nearEnd(box);
  if(!mine&&subDraft){subDraft.remove();subDraft=null}
  if(!words)return;
@@ -303,6 +328,8 @@ function subtitle(words,latin,meta,final,mine=false,id=''){
  stamp.textContent=meta;line.dir='auto';highlight(line,words);row.append(stamp,line);
  if(latin){const roman=document.createElement('b');highlight(roman,latin);row.append(roman)}
  addEnglish(row,id);
+ attachHinglish(row,reviewId);
+ if(final)replayControl(row,replayText,replayLang);
  if(!final)subDraft=row;
  if(mine)row.className='out';
  box.append(row);
@@ -433,6 +460,7 @@ function voiceDone(id,ok){
   failedSpeech=activeSpeech;activeSpeech=null;
   voiceError=local('Voice unavailable. Check installed voices.','Suara Indonesia tidak tersedia. Periksa pengaturan suara.');
   voiceFailed=true;
+  if(!voiceLive)txt('speakStatus',local('Voice playback failed. Tap the speaker to retry.','Pemutaran suara gagal. Ketuk pengeras suara untuk mencoba lagi.'));
   if(host)DengarCall.hush();
   else if(window.speechSynthesis)window.speechSynthesis.cancel();
   guardMic(false);
@@ -445,7 +473,7 @@ function voiceDone(id,ok){
  voiceUI();
 }
 function nextSpeech(){
- if(!voiceLive||ended||playingVoice||!speechQueue.length||voiceFailed)return;
+ if(ended||playingVoice||!speechQueue.length||voiceFailed||(!voiceLive&&!speechQueue[0].manual))return;
  const job=speechQueue[0];
  if(job.after>Date.now()){clearTimeout(waitingId);waitingId=setTimeout(nextSpeech,job.after-Date.now()+1);return}
  speechQueue.shift();
@@ -458,14 +486,20 @@ function nextSpeech(){
   const synth=window.speechSynthesis;
   if(!synth||!window.SpeechSynthesisUtterance)throw Error('no speech');
   const u=utterance=new SpeechSynthesisUtterance(job.text);
-  u.lang='id-ID';u.rate=playbackRate;
-  const selected=voiceChoices['id-ID']||'';
-  const voice=synth.getVoices().find(v=>/^id([-_]|$)/i.test(v.lang)&&(v.voiceURI||v.name)===selected);
+  u.lang=job.lang;u.rate=playbackRate;
+  const selected=voiceChoices[job.lang]||'';
+  const voice=synth.getVoices().find(v=>v.lang&&v.lang.toLowerCase().split(/[-_]/)[0]===job.lang.toLowerCase().split('-')[0]&&(v.voiceURI||v.name)===selected);
   if(voice)u.voice=voice;
   u.onend=()=>voiceDone(id,true);
   u.onerror=()=>voiceDone(id,false);
   synth.resume();synth.speak(u);
  }catch{voiceDone(id,false)}
+}
+function replayTranslation(words,lang){
+ if(ended||!words||speechQueue.length>=8)return;
+ if(voiceFailed){voiceFailed=false;voiceError='';failedSpeech=null}
+ speechQueue.push({text:sentence(words),lang,after:Date.now(),manual:true});
+ nextSpeech();
 }
 function queueVoice(id,words,uncertain){
  if(!voiceLive||ended||!id||id===lastSpokenId||!words.trim()||words==='[Translation unavailable]')return;
@@ -543,9 +577,9 @@ function disconnectedVoice(){
 function secondary(id,text){
  if(host&&!ended&&guestWants&&$('reply').checked)emit({type:'english',id,text:text.slice(0,1600)});
 }
-function reviewOwn(original,roman,uncertain){
+function reviewOwn(original,roman,uncertain,spoken=''){
  if(host&&!ended&&guestWants&&original)
-  emit({type:'review',text:original.slice(0,1400),roman:roman.slice(0,1400),uncertain});
+  emit({type:'review',text:original.slice(0,1400),roman:roman.slice(0,1400),uncertain,spoken:spoken.slice(0,1400)});
 }
 function data(c){
  channel=c;
@@ -593,17 +627,18 @@ function data(c){
    const own=m.text.slice(0,1400),roman=m.roman.slice(0,1400);
    const label=m.uncertain?local('You · Check wording','Anda · Periksa ucapan'):local('You · Indonesian','Anda · Indonesia');
    const info=roman?label:label+local(' · Hinglish unavailable',' · Hinglish tidak tersedia');
-   put('history',own,info,roman,true);
-   subtitle(own,roman,info,true,true);
+   const spoken=typeof m.spoken==='string'?m.spoken.slice(0,1400):'';
+   put('history',own,info,roman,true,'',spoken,'hi-IN');
+   subtitle(own,roman,info,true,true,'',spoken,'hi-IN');
    return;
   }
   if(m.type==='caption'&&!host&&$('language').value!=='OFF'){
    const linkId=m.final&&!m.failed?m.id:'';
    const label=m.uncertain?local('Indonesian · Unconfirmed','Bahasa Indonesia · Belum dikonfirmasi'):local('Indonesian','Bahasa Indonesia');
    if(m.final&&!m.failed)queueVoice(m.id,m.text.slice(0,1600),m.uncertain);
-   if(m.text)subtitle(m.text.slice(0,1600),'',m.final?label:local('Draft · Indonesian','Draf · Bahasa Indonesia'),!!m.final,false,linkId);
+   if(m.text)subtitle(m.text.slice(0,1600),'',m.final?label:local('Draft · Indonesian','Draf · Bahasa Indonesia'),!!m.final,false,linkId,m.final&&!m.failed?m.text.slice(0,1600):'','id-ID');
    else if(subDraft)subtitle('','','',false);
-   if(m.final)put('history',sentence(m.text.slice(0,1600)),label,'',false,linkId);
+   if(m.final)put('history',sentence(m.text.slice(0,1600)),label,'',false,linkId,!m.failed?m.text.slice(0,1600):'','id-ID');
    highlight($('words'),m.final?'':m.text.slice(0,1600));
    const guestState=String(m.state||'').slice(0,90);
    txt('state',/Caption error · (UNCLEAR|SILENCE)/.test(guestState)?local('Speech was unclear. Ask the other person to try again.','Suara kurang jelas. Minta lawan bicara mencoba lagi.'):
@@ -625,19 +660,21 @@ function caption(send,state,words,latin,id){
  if(send){
   if(guestWants&&$('reply').checked){
    txt('outState','Hindi → Indonesian · '+state);
-   if(id&&words)subtitle(sentence(words),latin,id.startsWith('?')?'You · Check wording':'You · Indonesian',true,true);
+   if(id&&words)subtitle(sentence(words),latin,id.startsWith('?')?'You · Check wording':'You · Indonesian',true,true,'',!failed?words:'','id-ID');
    if(id&&words){
     const original=latin.trim();
     const label=id.startsWith('?')?'You · Check wording':original?'You · Hinglish':'You · Indonesian';
-    put('history',sentence(original||words),label,original?sentence(words):'',true);
+    put('history',sentence(original||words),label,original?sentence(words):'',true,'',!failed?words:'','id-ID');
    }
    emit({type:'caption',text:words,id,failed,state:state==='Live'?(words&&!id?'Draf':'Aktif'):state,final:!!id,uncertain:id.startsWith('?')});
   }
   return;
  }
- if(words||subDraft)subtitle(id?sentence(words):words,latin,id?(id.startsWith('?')?'Check wording':$('language').value):'Draft',!!id);
+ const lang=languages[$('language').value]||'';
+ const reviewId=id&&$('language').value==='URDU'&&!failed?id:'';
+ if(words||subDraft)subtitle(id?sentence(words):words,latin,id?(id.startsWith('?')?'Check wording':$('language').value):'Draft',!!id,false,'',id&&!failed?words:'',lang,reviewId);
  if(!failed&&id&&words)queueVoice(id,words,id.startsWith('?'));
- if(id&&words)put('history',sentence(words),id.startsWith('?')?'Check wording':$('language').value,sentence(latin));
+ if(id&&words)put('history',sentence(words),id.startsWith('?')?'Check wording':$('language').value,sentence(latin),false,'',!failed?words:'',lang,reviewId);
  txt('state',state+(words&&!id?' · Draft':''));
  highlight($('words'),id?'':words);highlight($('latin'),id?'':latin);voiceUI();
 }
