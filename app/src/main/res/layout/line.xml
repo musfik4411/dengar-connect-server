@@ -1,0 +1,37 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content">
+    <LinearLayout android:id="@+id/card" style="@style/Card">
+        <TextView android:id="@+id/translation" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="12dp"
+            android:textSize="18sp" android:textColor="@color/ink" android:lineSpacingExtra="1dp" />
+        <TextView android:id="@+id/translated_hinglish" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="5dp"
+            android:textSize="15sp" android:textColor="#075D48" android:background="@drawable/mint"
+            android:paddingHorizontal="8dp" android:paddingVertical="4dp"
+            android:textDirection="ltr" android:visibility="gone" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:gravity="center_vertical">
+            <TextView android:id="@+id/label" style="@style/Caption"
+                android:layout_width="0dp" android:layout_weight="1" />
+            <Button android:id="@+id/fold" style="@style/Action" android:minWidth="0dp"
+                android:paddingHorizontal="6dp" android:textSize="13sp" android:text="@string/show_source" />
+            <ImageButton android:id="@+id/copy_line" style="@style/Tool" android:src="@drawable/copy"
+                android:layout_marginEnd="-10dp"
+                android:contentDescription="@string/copy_line" android:tooltipText="@string/copy_line" />
+        </LinearLayout>
+        <TextView android:id="@+id/target" style="@style/Caption" android:visibility="gone" />
+        <TextView android:id="@+id/source" android:layout_marginBottom="8dp" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:textSize="15sp" android:visibility="gone"
+            android:textColor="@color/muted" android:textDirection="ltr" />
+        <TextView android:id="@+id/hinglish" android:layout_marginBottom="10dp" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="4dp"
+            android:textSize="15sp" android:textColor="#075D48" android:background="@drawable/mint"
+            android:paddingHorizontal="8dp" android:paddingVertical="4dp"
+            android:textDirection="ltr" android:visibility="gone" />
+        <TextView android:id="@+id/timings" android:layout_marginBottom="10dp" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:textSize="14sp" android:layout_marginTop="8dp"
+            android:textColor="@color/muted" android:visibility="gone" />
+        <Button android:id="@+id/retry" style="@style/Action"
+            android:text="@string/retry" />
+    </LinearLayout>
+</LinearLayout>

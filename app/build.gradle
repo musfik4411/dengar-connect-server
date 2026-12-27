@@ -1,0 +1,42 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'app.dengar.voice'
+    compileSdk 36
+    buildToolsVersion '36.0.0'
+    // Compress the four ML Kit native variants for a smaller universal sideload.
+    packaging {
+        jniLibs.useLegacyPackaging = true
+    }
+    defaultConfig {
+        applicationId 'app.dengar.voice'
+        minSdk 26
+        targetSdk 36
+        versionCode 36
+        versionName '3.4.0'
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    testOptions {
+        unitTests {
+            includeAndroidResources = true
+            all {
+                // Robolectric 4.16.1 needs a path without spaces on Windows.
+                systemProperty 'maven.repo.local', providers.gradleProperty('roboRepo')
+                        .getOrElse(new File(gradle.gradleUserHomeDir, 'robolectric').absolutePath)
+                systemProperty 'robolectric.dependency.repo.url', 'https://repo.maven.apache.org/maven2'
+                systemProperty 'dengar.screens', layout.buildDirectory.dir('screens').get().asFile.absolutePath
+            }
+        }
+    }
+}
+
+dependencies {
+    implementation 'com.google.mlkit:translate:17.0.3'
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.16.1'
+}

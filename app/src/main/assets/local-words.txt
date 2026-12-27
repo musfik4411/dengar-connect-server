@@ -1,0 +1,1276 @@
+hi|aloo paratha|आलू पराठा|आलू परांठा|alu paratha
+hi|paratha|पराठा|पराठे|परांठा|पराँठा|parantha|parathe|parathaa
+hi|chapati|चपाती|chapatti|chapathi
+hi|biryani|बिरयानी|biriyaani
+hi|samosa|समोसा|समोसे
+hi|pakora|पकोड़ा|पकौड़ा|pakoda
+hi|pani puri|पानी पुरी|पानी पूरी|panipuri
+hi|golgappa|गोलगप्पा|गोलगप्पे
+hi|chole bhature|छोले भटूरे
+hi|dal makhani|दाल मखनी
+hi|paneer|पनीर|panir
+hi|rajma|राजमा
+hi|khichdi|खिचड़ी
+hi|dosa|डोसा
+hi|idli|इडली
+hi|naan|नान
+hi|jalebi|जलेबी
+hi|gulab jamun|गुलाब जामुन
+hi|kheer|खीर
+hi|lassi|लस्सी
+hi|masala chai|मसाला चाय
+hi|kurta|कुर्ता
+hi|kurti|कुर्ती
+hi|saree|साड़ी|साड़ी
+hi|dupatta|दुपट्टा
+hi|lehenga|लहंगा|लहँगा
+hi|salwar kameez|सलवार कमीज|सलवार कमीज़
+hi|sherwani|शेरवानी
+hi|jhumka|झुमका
+hi|bindi|बिंदी
+hi|mehndi|मेहंदी|मेहँदी
+hi+|tawa|तवा
+hi+|belan|बेलन
+hi+|tiffin|टिफिन|टिफ़िन
+hi|Delhi|दिल्ली
+hi|Lucknow|लखनऊ
+hi|Mumbai|मुंबई
+hi|Jaipur|जयपुर
+hi|Chandni Chowk|चांदनी चौक
+hi|Taj Mahal|ताज महल|ताजमहल
+id|rambutan Binjai
+id|Binjai|बिंजाई|बिनजाई
+id|kota Binjai
+id|Lapangan Merdeka Binjai
+id|Taman Balita Binjai
+id|Medan|मेदान
+id|Sumatera Utara|Sumatra Utara|Sumut
+id|Langkat
+id|Deli Serdang
+id|Berastagi|Brastagi
+id|Bukit Lawang
+id|Danau Toba
+id|Samosir
+id|Kualanamu|Kuala Namu
+id|Istana Maimun
+id|bika ambon
+id|soto Medan
+id|lontong Medan
+id|mie sop|mi sop
+id|mie gomak|mi gomak
+id|tahu balek|tahu balik
+id|lemang
+id|ombus-ombus|ombus ombus
+id|arsik
+id|andaliman
+id|terong belanda
+id|durian Medan
+id|martabak
+id|nasi goreng
+id|nasi padang
+id|bakso
+id|rendang
+id|kebaya
+id|ulos
+id|songket
+id|batik
+id+|sarung
+id|angkot
+id|becak motor|betor
+hi|ghee|घी|ghi
+hi|desi ghee|देसी घी
+hi|roti|रोटी
+hi|phulka|फुल्का
+hi|rumali roti|रुमाली रोटी
+hi|tandoori roti|तंदूरी रोटी
+hi|makki ki roti|मक्के की रोटी
+hi|missi roti|मिस्सी रोटी
+hi|thepla|थेपला
+hi|kulcha|कुलचा
+hi|bhatura|भटूरा
+hi+|poori|पूरी
+hi|kachori|कचौरी
+hi|lachha paratha|लच्छा पराठा
+hi|gobi paratha|गोभी पराठा
+hi|paneer paratha|पनीर पराठा
+hi|mooli paratha|मूली पराठा
+hi|garlic naan|गार्लिक नान
+hi|butter naan|बटर नान
+hi|chole|छोले
+hi|chana masala|चना मसाला
+hi|dal tadka|दाल तड़का
+hi|dal fry|दाल फ्राई
+hi|kadhi|कढ़ी
+hi|palak paneer|पालक पनीर
+hi|matar paneer|मटर पनीर
+hi|shahi paneer|शाही पनीर
+hi|paneer tikka|पनीर टिक्का
+hi|paneer bhurji|पनीर भुर्जी
+hi|malai kofta|मलाई कोफ्ता
+hi|aloo gobi|आलू गोभी
+hi|aloo matar|आलू मटर
+hi|dum aloo|दम आलू
+hi|baingan bharta|बैंगन भर्ता
+hi|sarson ka saag|सरसों का साग
+hi|bhindi masala|भिंडी मसाला
+hi|jeera rice|जीरा राइस
+hi|pulao|पुलाव
+hi|rajma chawal|राजमा चावल
+hi|dal chawal|दाल चावल
+hi|chicken biryani|चिकन बिरयानी
+hi|mutton biryani|मटन बिरयानी
+hi|Hyderabadi biryani|हैदराबादी बिरयानी
+hi|butter chicken|बटर चिकन
+hi|chicken tikka|चिकन टिक्का
+hi|tandoori chicken|तंदूरी चिकन
+hi|chicken korma|चिकन कोरमा
+hi|seekh kebab|सीख कबाब
+hi|shami kebab|शामी कबाब
+hi|rogan josh|रोगन जोश
+hi|nihari|निहारी
+hi|haleem|हलीम
+hi|keema|कीमा
+hi|anda bhurji|अंडा भुर्जी
+hi|poha|पोहा
+hi|upma|उपमा
+hi|vada pav|वड़ा पाव
+hi|pav bhaji|पाव भाजी
+hi|misal pav|मिसल पाव
+hi|dhokla|ढोकला
+hi|khakhra|खाखरा
+hi|fafda|फाफड़ा
+hi|aloo tikki|आलू टिक्की
+hi|chaat|चाट
+hi|bhel puri|भेल पुरी
+hi|sev puri|सेव पुरी
+hi|dahi puri|दही पुरी
+hi|dahi bhalla|दही भल्ला
+hi|papdi chaat|पापड़ी चाट
+hi|momos|मोमोज
+hi|chow mein|चाउमीन
+hi|kathi roll|काठी रोल
+hi|bread pakora|ब्रेड पकोड़ा
+hi|litti chokha|लिट्टी चोखा
+hi|masala dosa|मसाला डोसा
+hi|uttapam|उत्तपम
+hi|medu vada|मेदु वड़ा
+hi|sambar|सांभर
+hi|rasam|रसम
+hi|appam|अप्पम
+hi|chutney|चटनी
+hi|achar|अचार
+hi|papad|पापड़
+hi|raita|रायता
+hi|boondi|बूंदी
+hi|namkeen|नमकीन
+hi+|sev|सेव
+hi|chaas|छाछ
+hi|shikanji|शिकंजी
+hi|nimbu pani|नींबू पानी
+hi|chai|चाय
+hi|kulfi|कुल्फी
+hi|falooda|फालूदा
+hi|rasgulla|रसगुल्ला
+hi|rasmalai|रसमलाई
+hi|barfi|बर्फी
+hi|kaju katli|काजू कतली
+hi|ladoo|लड्डू
+hi|besan ladoo|बेसन लड्डू
+hi|gajar ka halwa|गाजर का हलवा
+hi|halwa|हलवा
+hi|rabri|रबड़ी
+hi|peda|पेड़ा
+hi|soan papdi|सोन पापड़ी
+hi|malpua|मालपुआ
+hi|gujiya|गुजिया
+hi|modak|मोदक
+hi|mithai|मिठाई
+hi|khoya|खोया
+hi|malai|मलाई
+hi+|jaggery|गुड़
+hi|makhana|मखाना
+hi|paneer butter masala|पनीर बटर मसाला
+hi+|aam|आम
+hi+|seb|सेब
+hi+|kela|केला
+hi+|angoor|अंगूर
+hi+|santra|संतरा
+hi+|mosambi|मौसंबी
+hi+|anar|अनार
+hi+|amrood|अमरूद
+hi+|papita|पपीता
+hi+|tarbooz|तरबूज
+hi+|kharbooja|खरबूजा
+hi+|ananas|अनानास
+hi+|chikoo|चीकू
+hi+|lichi|लीची
+hi+|jamun|जामुन
+hi+|nariyal|नारियल
+hi+|khajoor|खजूर
+hi+|nashpati|नाशपाती
+hi+|aadu|आड़ू
+hi+|aloo bukhara|आलूबुखारा
+hi+|amla|आंवला
+hi+|imli|इमली
+hi+|kathal|कटहल
+hi+|anjeer|अंजीर
+hi+|badam|बादाम
+hi+|kaju|काजू
+hi+|pista|पिस्ता
+hi+|akhrot|अखरोट
+hi+|kishmish|किशमिश
+hi+|moongfali|मूंगफली
+hi+|aloo|आलू
+hi+|pyaz|प्याज
+hi+|tamatar|टमाटर
+hi+|gajar|गाजर
+hi+|bhindi|भिंडी
+hi+|baingan|बैंगन
+hi+|patta gobhi|पत्ता गोभी
+hi+|phool gobhi|फूल गोभी
+hi+|matar|मटर
+hi+|palak|पालक
+hi+|methi|मेथी
+hi+|lauki|लौकी
+hi+|karela|करेला
+hi+|torai|तोरई
+hi+|kaddu|कद्दू
+hi+|shimla mirch|शिमला मिर्च
+hi+|mooli|मूली
+hi+|kheera|खीरा
+hi+|chukandar|चुकंदर
+hi+|shakarkand|शकरकंद
+hi+|arbi|अरबी
+hi+|shalgam|शलजम
+hi+|tinda|टिंडा
+hi+|parwal|परवल
+hi+|hari mirch|हरी मिर्च
+hi+|hara dhaniya|हरा धनिया
+hi+|pudina|पुदीना
+hi+|adrak|अदरक
+hi+|lahsun|लहसुन
+hi+|nimbu|नींबू
+hi+|haldi|हल्दी
+hi+|jeera|जीरा
+hi+|dhania|धनिया
+hi+|saunf|सौंफ
+hi+|ajwain|अजवाइन
+hi+|hing|हींग
+hi+|elaichi|इलायची
+hi+|laung|लौंग
+hi+|dalchini|दालचीनी
+hi+|tej patta|तेज पत्ता
+hi+|kali mirch|काली मिर्च
+hi+|lal mirch|लाल मिर्च
+hi+|garam masala|गरम मसाला
+hi+|chaat masala|चाट मसाला
+hi+|kasuri methi|कसूरी मेथी
+hi+|kalonji|कलौंजी
+hi+|kesar|केसर
+hi+|jaiphal|जायफल
+hi+|javitri|जावित्री
+hi+|til|तिल
+hi+|sarson|सरसों
+hi+|namak|नमक
+hi+|sendha namak|सेंधा नमक
+hi+|chini|चीनी
+hi+|shahad|शहद
+hi+|makhan|मक्खन
+hi+|dahi|दही
+hi+|doodh|दूध
+hi+|atta|आटा
+hi+|maida|मैदा
+hi+|besan|बेसन
+hi+|suji|सूजी
+hi+|chawal|चावल
+hi+|gehun|गेहूं
+hi+|bajra|बाजरा
+hi+|jowar|ज्वार
+hi+|chana|चना
+hi+|moong dal|मूंग दाल
+hi+|masoor dal|मसूर दाल
+hi+|urad dal|उड़द दाल
+hi+|arhar dal|अरहर दाल
+hi+|chana dal|चना दाल
+hi+|sarson ka tel|सरसों का तेल
+hi+|chammach|चम्मच
+hi+|katori|कटोरी
+hi+|thali|थाली
+hi+|gilaas|गिलास
+hi+|bartan|बर्तन
+hi+|kadhai|कड़ाही
+hi+|patila|पतीला
+hi+|bhagona|भगोना
+hi+|chakla|चकला
+hi+|chimta|चिमटा
+hi+|chaku|चाकू
+hi+|chhalni|छलनी
+hi+|sil batta|सिलबट्टा
+hi+|masala dabba|मसाला डब्बा
+hi+|dabba|डब्बा
+hi+|pressure cooker|प्रेशर कुकर
+hi+|gas chulha|गैस चूल्हा
+hi+|chulha|चूल्हा
+hi+|rasoi|रसोई
+hi+|fridge|फ्रिज
+hi+|mixer grinder|मिक्सर ग्राइंडर
+hi+|botal|बोतल
+hi+|balti|बाल्टी
+hi+|jhadu|झाड़ू
+hi+|pocha|पोछा
+hi+|darwaza|दरवाजा
+hi+|khidki|खिड़की
+hi+|pankha|पंखा
+hi+|almari|अलमारी
+both+|kursi|कुर्सी
+hi+|mez|मेज
+hi+|bistar|बिस्तर
+hi+|palang|पलंग
+hi+|takiya|तकिया
+hi+|chadar|चादर
+hi+|kambal|कंबल
+hi+|razai|रजाई
+hi+|gadda|गद्दा
+hi+|parda|पर्दा
+hi+|sheesha|शीशा
+hi+|tauliya|तौलिया
+both+|sabun|साबुन
+hi+|chabi|चाबी
+hi+|taala|ताला
+hi+|ghadi|घड़ी
+hi+|kapde|कपड़े
+hi+|kameez|कमीज
+hi+|patloon|पतलून
+hi+|joota|जूता
+hi+|chappal|चप्पल
+hi+|moze|मोजे
+both+|topi|टोपी
+hi+|choodi|चूड़ी
+hi+|payal|पायल
+hi+|anguthi|अंगूठी
+hi+|haar|हार
+hi+|chunri|चुनरी
+hi|dhoti|धोती
+hi|lungi|लुंगी
+hi|bandhgala|बंदगला
+hi|anarkali|अनारकली
+hi|churidar|चूड़ीदार
+hi|ghagra|घाघरा
+hi|maang tikka|मांग टीका|maang tika|मांग टिका
+hi|mangalsutra|मंगलसूत्र
+hi|Amul|अमूल
+hi|Haldiram|हल्दीराम
+hi|Britannia|ब्रिटानिया
+hi|Parle-G|पारले जी
+hi|Maggi|मैगी
+hi|Tata Tea|टाटा टी
+hi|Tata Salt|टाटा नमक
+hi|Aashirvaad|आशीर्वाद आटा
+hi|Patanjali|पतंजलि
+hi|Dabur|डाबर
+hi|Bikanervala|बीकानेरवाला
+hi|Zomato|ज़ोमैटो
+hi|Swiggy|स्विगी
+hi|Blinkit|ब्लिंकिट
+hi|Zepto|ज़ेप्टो
+hi|Flipkart|फ्लिपकार्ट
+hi|Myntra|मिंत्रा
+hi|Meesho|मीशो
+hi|Reliance Jio|जियो
+hi|Airtel|एयरटेल
+hi|Paytm|पेटीएम
+hi|PhonePe|फोनपे
+hi|BigBasket|बिगबास्केट
+hi|DMart|डीमार्ट
+hi|Tanishq|तनिष्क
+hi|Fabindia|फैबइंडिया
+hi|Maruti Suzuki|मारुति सुजुकी
+hi|Royal Enfield|रॉयल एनफील्ड
+hi|Rajiv Chowk|राजीव चौक
+hi|Kashmere Gate|कश्मीरी गेट
+hi|Hauz Khas|हौज खास
+hi|Central Secretariat|केंद्रीय सचिवालय
+hi|New Delhi|नई दिल्ली
+hi|Chawri Bazar|चावड़ी बाजार
+hi|Karol Bagh|करोल बाग
+hi|Rajouri Garden|राजौरी गार्डन
+hi|Janakpuri West|जनकपुरी वेस्ट
+hi|Dwarka Sector 21|द्वारका सेक्टर 21
+hi|Noida City Centre|नोएडा सिटी सेंटर
+hi|Botanical Garden Metro|बॉटनिकल गार्डन मेट्रो
+hi|Mandi House|मंडी हाउस
+hi|Lajpat Nagar|लाजपत नगर
+hi+|Saket|साकेत
+hi|Kalkaji Mandir|कालकाजी मंदिर
+hi|Huda City Centre|हुडा सिटी सेंटर
+hi|Millennium City Centre Gurugram|मिलेनियम सिटी सेंटर गुरुग्राम
+hi|Yamuna Bank|यमुना बैंक
+hi|Akshardham|अक्षरधाम
+hi|AIIMS Metro|एम्स मेट्रो
+hi|IFFCO Chowk|इफको चौक
+hi|Connaught Place|कनॉट प्लेस
+hi|India Gate|इंडिया गेट
+hi|Red Fort|लाल किला
+hi|Chandigarh|चंडीगढ़
+hi|Bengaluru|बेंगलुरु
+hi|Hyderabad|हैदराबाद
+hi|Kolkata|कोलकाता
+hi|Pune|पुणे
+hi|Chennai|चेन्नई
+hi|Goa|गोवा
+hi|Agra|आगरा
+hi|Varanasi|वाराणसी
+hi|Indore|इंदौर
+hi|Gurugram|गुरुग्राम
+hi|Noida|नोएडा
+hi|Ghaziabad|गाजियाबाद
+hi|Faridabad|फरीदाबाद
+hi|Ahmedabad|अहमदाबाद
+hi|Patna|पटना
+hi|Bhopal|भोपाल
+hi|Amritsar|अमृतसर
+hi|Select Citywalk|सेलेक्ट सिटीवॉक
+hi|Ambience Mall|एंबियंस मॉल
+hi|DLF Mall of India|डीएलएफ मॉल ऑफ इंडिया
+hi|Pacific Mall|पैसिफिक मॉल
+hi|Phoenix Marketcity|फीनिक्स मार्केटसिटी
+hi|Lulu Mall|लुलु मॉल
+hi|Sahara Ganj|सहारा गंज
+hi|Vegas Mall|वेगास मॉल
+hi|DLF Promenade|डीएलएफ प्रोमेनेड
+hi|Rahul|राहुल
+hi|Priya|प्रिया
+hi|Amit|अमित
+hi|Neha|नेहा
+hi|Rohit|रोहित
+hi|Anjali|अंजलि
+hi|Arjun|अर्जुन
+hi+|Pooja|पूजा
+hi|Mohit|मोहित
+hi|Sneha|स्नेहा
+hi|Vikram|विक्रम
+hi+|Vikas|विकास
+hi|Riya|रिया
+hi|Sanjay|संजय
+hi+|Deepak|दीपक
+hi|Rajesh|राजेश
+hi|Ayesha|आयशा
+hi|Aamir|आमिर
+hi|Imran|इमरान
+hi|Salman|सलमान
+hi|Shah Rukh Khan|शाहरुख खान
+hi|Virat Kohli|विराट कोहली
+hi|Alia Bhatt|आलिया भट्ट
+hi|Kareena Kapoor|करीना कपूर
+hi|MS Dhoni|एमएस धोनी
+hi|Sachin Tendulkar|सचिन तेंदुलकर
+hi|Deepika Padukone|दीपिका पादुकोण
+hi|Arijit Singh|अरिजीत सिंह
+id|sate|satay
+id|sate ayam|satay ayam
+id|sate kambing
+id|sate padang
+id|sate lilit
+id|sate Madura
+id|sate maranggi
+id|nasi lemak
+id|nasi uduk
+id|nasi kuning
+id|nasi liwet
+id|nasi campur
+id|nasi pecel
+id|nasi kucing
+id|nasi bungkus
+id|nasi goreng kampung
+id|nasi goreng spesial
+id|nasi goreng seafood
+id|nasi goreng teri
+id|nasi bakar
+id|nasi tim
+id|nasi kapau
+id|nasi tumpeng
+id|nasi kebuli
+id|nasi gudeg
+id|mie goreng
+id|mie ayam
+id|mie Aceh
+id|mie rebus
+id|mie kuah
+id|mie pangsit
+id|mie tek tek
+id|mie kocok
+id|kwetiau goreng
+id|bihun goreng
+id|bakso urat
+id|bakso beranak
+id|bakso mercon
+id|bakso aci
+id|soto ayam
+id|soto Betawi
+id|soto Lamongan
+id|soto Padang
+id|coto Makassar
+id|rawon
+id|gulai
+id|gulai kambing
+id|gulai ikan
+id|opor ayam
+id|ayam penyet
+id|ayam geprek
+id|ayam betutu
+id|ayam pop
+id|ayam taliwang
+id|ayam rica-rica
+id|ayam bakar
+id|ayam goreng
+id|ayam kalasan
+id|ikan bakar
+id|ikan asin
+id|ikan teri
+id|ikan pepes
+id|ikan arsik
+id|ikan patin
+id|ikan mas
+id|bandeng presto
+id|lele goreng
+id|pecel lele
+id|udang balado
+id|telur balado
+id|dendeng balado
+id|dendeng batokok
+id|semur jengkol
+id|semur ayam
+id|sayur asem
+id|sayur lodeh
+id|sayur nangka
+id|urap
+id|gado-gado
+id|ketoprak
+id|karedok
+id|pecel
+id|rujak
+id|rujak buah
+id|asinan
+id|lotek
+id|capcay
+id|tempe
+id|tempe orek
+id|tempe mendoan
+id|tahu isi
+id|tahu goreng
+id|tahu sumedang
+id|tahu gejrot
+id|perkedel
+id|bakwan
+id|gorengan
+id|risol
+id|risoles
+id|pastel goreng
+id|lumpia
+id|cilok
+id|cireng
+id|cimol
+id|seblak
+id|batagor
+id|siomay
+id|pempek
+id|otak-otak
+id|kerak telor
+id|ketupat
+id|lontong
+id|lemper
+id|arem-arem
+id|bubur ayam
+id|bubur sumsum
+id|bubur kacang hijau
+id|bubur pedas
+id|roti canai
+id|roti bakar
+id|roti jala
+id|martabak telur
+id|martabak manis
+id|terang bulan
+id|pisang goreng
+id|pisang molen
+id|pisang bakar
+id|kolak
+id|kolak pisang
+id|klepon
+id|onde-onde
+id|serabi
+id|putu ayu
+id|kue lapis
+id|kue cubit
+id|kue pukis
+id|kue bolu
+id|lapis legit
+id|kue sus
+id|dadar gulung
+id|getuk
+id|dodol
+id|jenang
+id|nastar
+id|kastengel
+id|bolu meranti
+id|bolu gulung
+id|pancake durian
+id|es cendol
+id|es dawet
+id|es campur
+id|es teler
+id|es doger
+id|es buah
+id|es kelapa muda
+id|teh tarik
+id|teh manis
+id|teh botol
+id|kopi susu
+id|kopi tubruk
+id|kopi sanger
+id|kopi gula aren
+id|bandrek
+id|bajigur
+id|wedang jahe
+id|jamu
+id|tuak
+id|air zamzam
+id|es koteng
+id|lemang pulut
+id|dali ni horbo
+id|saksang
+id|napinadar
+id|naniura
+id|daun ubi tumbuk
+id|ikan teri Medan
+id|sambal terasi
+id|sambal matah
+id|sambal kecap
+id|sambal ijo
+id|sambal bawang
+id|sambal belacan
+id|sambal andaliman
+id|kerupuk
+id|keripik singkong
+id|emping
+id|abon
+id|serundeng
+id|peyek
+id|lalapan
+id|acar timun
+id|petai
+id|jengkol
+id+|buah
+id+|buah-buahan
+id+|apel
+id+|pisang
+id+|pisang kepok
+id+|pisang raja
+id+|pisang ambon
+id+|jeruk
+id+|jeruk bali
+id+|jeruk nipis
+id+|jeruk manis
+id+|jeruk purut
+id+|mangga
+id+|mangga harum manis
+id+|anggur
+id+|anggur merah
+id+|semangka
+id+|melon
+id+|pepaya
+id+|nanas
+id+|kelapa
+id+|kelapa muda
+id+|alpukat
+id+|durian
+id+|rambutan
+id+|manggis
+id+|salak
+id+|duku
+id+|langsat
+id+|kelengkeng
+id+|nangka
+id+|cempedak
+id+|sirsak
+id+|sawo
+id+|jambu air
+id+|jambu biji
+id+|jambu merah
+id+|belimbing
+id+|buah naga
+id+|buah pir
+id+|stroberi
+id+|leci
+id+|markisa
+id+|delima
+id+|kurma
+id+|kesemek
+id+|kedondong
+id+|matoa
+id+|buah tin
+id+|buah pala
+id+|blewah
+id+|sukun
+id+|timun suri
+id+|ceri
+id+|lemon
+id+|kiwi
+id+|buah persik
+id+|buah zaitun
+id+|sayur
+id+|sayuran
+id+|bayam
+id+|kangkung
+id+|wortel
+id+|kentang
+id+|tomat
+id+|mentimun
+id+|timun
+id+|terong
+id+|labu
+id+|labu siam
+id+|labu kuning
+id+|kol
+id+|kubis
+id+|kembang kol
+id+|sawi
+id+|sawi putih
+id+|sawi hijau
+id+|selada
+id+|brokoli
+id+|seledri
+id+|daun bawang
+id+|daun singkong
+id+|daun pepaya
+id+|daun kemangi
+id+|kemangi
+id+|lobak
+id+|pare
+id+|okra
+id+|kacang panjang
+id+|buncis
+id+|kacang polong
+id+|tauge
+id+|jagung
+id+|jagung manis
+id+|ubi jalar
+id+|ubi kayu
+id+|singkong
+id+|talas
+id+|jamur
+id+|jamur tiram
+id+|jamur kuping
+id+|rebung
+id+|petai cina
+id+|oyong
+id+|pakcoy
+id+|paprika
+id+|kacang tanah
+id+|kacang hijau
+id+|kacang merah
+id+|kacang kedelai
+id+|kacang mete
+id+|biji wijen
+id+|kismis
+id+|kenari
+id+|bumbu
+id+|rempah
+id+|garam
+id+|gula
+id+|gula merah
+id+|gula aren
+id+|gula pasir
+id+|merica
+id+|lada
+id+|lada hitam
+id+|lada putih
+id+|cabai|cabe
+id+|cabai rawit|cabe rawit
+id+|cabai merah
+id+|cabai hijau
+id+|bawang
+id+|bawang merah
+id+|bawang putih
+id+|bawang bombai
+id+|bawang goreng
+id+|jahe
+id+|kunyit
+id+|lengkuas
+id+|kencur
+id+|serai|sereh
+id+|daun salam
+id+|daun jeruk
+id+|daun pandan
+id+|kemiri
+id+|ketumbar
+id+|jintan
+id+|kapulaga
+id+|pala
+id+|cengkeh
+id+|kayu manis
+id+|bunga lawang
+id+|asam jawa
+id+|asam kandis
+id+|terasi
+id+|belacan
+id+|santan
+id+|minyak goreng
+id+|minyak kelapa
+id+|minyak wijen
+id+|minyak zaitun
+id+|mentega
+id+|margarin
+id+|keju
+id+|susu
+id+|susu kental manis
+id+|yoghurt
+id+|telur
+id+|telur ayam
+id+|telur bebek
+id+|beras
+id+|beras ketan
+id+|tepung
+id+|tepung terigu
+id+|tepung beras
+id+|tepung tapioka
+id+|tepung maizena
+id+|tepung roti
+id+|mie instan
+id+|saus sambal
+id+|saus tomat
+id+|saus tiram
+id+|kecap manis
+id+|kecap asin
+id+|kecap ikan
+id+|mayones
+id+|selai
+id+|selai kacang
+id+|madu
+id+|cuka
+id+|kaldu ayam
+id+|kaldu sapi
+id+|penyedap rasa
+id+|parutan kelapa
+id+|meses
+id+|keju parut
+id+|es batu
+id+|air putih
+id+|air mineral
+id+|air kelapa
+id+|teh
+id+|kopi
+id+|kopi hitam
+id+|roti tawar
+id+|roti manis
+id+|daging sapi
+id+|daging ayam
+id+|daging kambing
+id+|ikan
+id+|udang
+id+|cumi-cumi
+id+|kepiting
+id+|kerang
+id+|gurita
+id+|gelas
+id+|piring
+id+|sendok
+id+|sendok makan
+id+|sendok teh
+id+|garpu
+id+|pisau
+id+|mangkuk
+id+|cangkir
+id+|teko
+id+|botol
+id+|botol minum
+id+|sedotan
+id+|nampan
+id+|tatakan
+id+|toples
+id+|wadah
+id+|kotak makan
+id+|rantang
+id+|termos
+id+|wajan
+id+|panci
+id+|spatula
+id+|sutil
+id+|centong
+id+|sendok sayur
+id+|saringan
+id+|parutan
+id+|talenan
+id+|ulekan
+id+|cobek
+id+|gunting dapur
+id+|penjepit
+id+|kompor
+id+|kompor gas
+id+|tabung gas
+id+|oven
+id+|microwave
+id+|penanak nasi
+id+|rice cooker
+id+|kulkas
+id+|lemari es
+id+|blender
+id+|dispenser
+id+|bak cuci
+id+|spons
+id+|sabun cuci piring
+id+|dapur
+id+|ruang tamu
+id+|ruang makan
+id+|kamar tidur
+id+|kamar mandi
+id+|teras
+id+|halaman
+id+|garasi
+id+|balkon
+id+|atap
+id+|genteng
+id+|dinding
+id+|lantai
+id+|plafon
+id+|pintu
+id+|jendela
+id+|kunci
+id+|gorden
+id+|meja
+id+|meja makan
+id+|meja belajar
+id+|sofa
+id+|lemari
+id+|lemari pakaian
+id+|rak
+id+|rak sepatu
+id+|rak buku
+id+|kasur
+id+|tempat tidur
+id+|bantal
+id+|guling
+id+|selimut
+id+|seprai|sprei
+id+|karpet
+id+|tikar
+id+|keset
+id+|cermin
+id+|jam dinding
+id+|lampu
+id+|kipas angin
+id+|televisi
+id+|remote TV
+id+|stopkontak
+id+|kabel
+id+|charger
+id+|mesin cuci
+id+|setrika
+id+|jemuran
+id+|ember
+id+|gayung
+id+|sapu
+id+|pel
+id+|kain pel
+id+|pengki
+id+|tempat sampah
+id+|handuk
+id+|sampo
+id+|sikat gigi
+id+|pasta gigi
+id+|tisu
+id+|deterjen
+id+|tas
+id+|dompet
+id+|payung
+id+|helm
+id+|sepeda
+id+|sepeda motor
+id+|mobil
+id+|motor
+id+|ponsel
+id+|handphone
+id+|jilbab
+id+|hijab
+id+|kerudung
+id+|baju
+id+|baju tidur
+id+|baju sekolah
+id+|baju baru
+id+|baju anak
+id+|celana
+id+|celana pendek
+id+|celana panjang
+id+|celana jeans
+id+|celana dalam
+id+|celana olahraga
+id+|kemeja
+id+|kaus|kaos
+id+|kaus kaki|kaos kaki
+id+|jaket
+id+|mantel
+id+|sweter
+id+|rok
+id+|gaun
+id+|daster
+id+|blus
+id+|seragam
+id+|jas
+id+|jas hujan
+id+|rompi
+id+|syal
+id+|selendang
+id+|peci
+id+|kopiah
+id+|mukena
+id+|gamis
+id+|baju koko
+id+|ikat pinggang
+id+|sarung tangan
+id+|sepatu
+id+|sepatu olahraga
+id+|sandal
+id+|sandal jepit
+id+|kacamata
+id+|jam tangan
+id+|kalung
+id+|gelang
+id+|cincin
+id+|anting
+id+|kalung emas
+id+|parfum
+id+|lipstik
+id+|bedak
+id+|sisir
+id+|ikat rambut
+id|Indomie
+id|Mie Sedaap
+id|Supermi
+id|Sarimi
+id|Pop Mie
+id+|Aqua
+id|Le Minerale
+id|Sosro
+id|Teh Botol Sosro
+id|Kapal Api
+id|Good Day Coffee
+id|Kopi Kenangan
+id|Janji Jiwa
+id|Torabika
+id|Bango
+id|ABC Kecap
+id|Royco
+id|Masako
+id+|Sasa
+id|Blue Band
+id|Ultra Milk
+id|Indomilk
+id|Frisian Flag
+id|Yakult
+id|SilverQueen
+id|Roma Malkist
+id|Beng-Beng
+id|Chitato
+id|Tolak Angin
+id|Wardah
+id|Emina
+id|Sariayu
+id|Indomaret
+id|Alfamart
+id|Alfamidi
+id|Hypermart
+id|Matahari Department Store
+id|Ramayana Department Store
+id|Tokopedia
+id|Shopee
+id|Bukalapak
+id|Traveloka
+id|Gojek
+id|GoFood
+id|GoPay
+id|GrabFood
+id|GrabBike
+id|ShopeeFood
+id|Telkomsel
+id|Indosat
+id|XL Axiata
+id|Bank Mandiri
+id|Bank BRI
+id|Bank BCA
+id|Bank BNI
+id|Pertamina
+id|Garuda Indonesia
+id|Lion Air
+id|Batik Air
+id|Citilink
+id|Toyota
+id|Honda
+id|Yamaha
+id|Samsung
+id|Xiaomi
+id|Oppo
+id|Vivo
+id|iPhone
+id|WhatsApp
+id|Instagram
+id|TikTok
+id|YouTube
+id|Netflix
+id|Spotify
+id|Unilever
+id|Nestlé
+id|Coca-Cola
+id|KFC
+id|Pizza Hut
+id|J.CO
+id|Starbucks
+id|Binjai Supermall|Binjai Super Mall
+id|Binjai Mall
+id|Binjai Square
+id|Binjai Kota
+id|Binjai Barat
+id|Binjai Timur
+id|Binjai Utara
+id|Binjai Selatan
+id|Stasiun Binjai
+id|Pasar Tavip
+id|Tandem Hilir
+id|Kuala Begumit
+id|Sei Bingai
+id|Stabat
+id|Tanjung Pura
+id|Bahorok|Bohorok
+id|Bukit Kubu
+id|Brastagi Supermarket
+id|Sun Plaza
+id|Centre Point Medan
+id|Plaza Medan Fair
+id|Medan Mall
+id|DeliPark Mall
+id|Ringroad City Walks
+id|Manhattan Times Square
+id|Thamrin Plaza
+id|Cambridge City Square
+id|Lippo Plaza Medan
+id|Pajus
+id|Pasar Petisah
+id|Pasar Rame
+id|Kesawan
+id|Merdeka Walk
+id|Lapangan Merdeka
+id|Stasiun Medan
+id|Masjid Raya Medan
+id|Medan Johor
+id|Medan Baru
+id|Medan Selayang
+id|Medan Sunggal
+id|Belawan
+id|Sunggal
+id|Tembung
+id|Lubuk Pakam
+id|Tebing Tinggi
+id|Pematangsiantar|Pematang Siantar
+id|Kisaran
+id|Kabanjahe
+id|Parapat
+id|Balige
+id|Tarutung
+id|Sibolga
+id|Padangsidimpuan
+id|Nias
+id|Bukittinggi
+id|Banda Aceh
+id|Pekanbaru
+id|Jakarta
+id|Bandung
+id|Surabaya
+id|Yogyakarta
+id|Denpasar
+id|Surakarta
+id|Semarang
+id|Bekasi
+id|Bogor
+id|Depok
+id|Tangerang
+id|Batam
+id|Palembang
+id|Makassar
+id|Bali
+id|Lombok
+id|Monas
+id|Kota Tua
+id|Grand Indonesia
+id|Plaza Indonesia
+id|Mall Kelapa Gading
+id|Pondok Indah Mall
+id|Senayan City
+id|Plaza Senayan
+id|Central Park Mall
+id|Kota Kasablanka
+id|Gandaria City
+id|Blok M Plaza
+id|Stasiun Lebak Bulus
+id|Stasiun Fatmawati
+id|Stasiun Cipete Raya
+id|Stasiun Haji Nawi
+id|Stasiun Blok A
+id|Stasiun Blok M
+id|Stasiun ASEAN
+id|Stasiun Senayan
+id|Stasiun Istora
+id|Stasiun Bendungan Hilir
+id|Stasiun Setiabudi
+id|Stasiun Dukuh Atas
+id|Stasiun Bundaran HI
+id|MRT Jakarta
+id|TransJakarta
+id|Stasiun Gambir
+id|Stasiun Manggarai
+id|Stasiun Tanah Abang
+id|Bandara Soekarno-Hatta
+id|Siti
+id|Aisyah
+id+|Dewi
+id+|Putri
+id|Andi
+id|Rizky
+id|Rizki
+id|Nurul
+id|Agus
+id|Budi
+id|Bambang
+id|Sari Wulandari
+id|Rina
+id|Dinda
+id|Ayu
+id|Dimas
+id+|Fajar
+id|Rani
+id|Fitri
+id+|Lestari
+id|Yuni
+id|Sri Wahyuni
+id+|Intan
+id|Wulan
+id|Aulia
+id|Rahayu
+id|Anisa
+id|Nabila
+id|Nadia
+id|Dian
+id|Fadli
+id|Farhan
+id|Rizal
+id+|Ilham
+id|Rafi
+id|Bagus Pratama
+id|Ahmad
+id|Fauzi
+id|Lina
+id|Joko Widodo
+id|Prabowo Subianto
+id|Raffi Ahmad
+id|Nagita Slavina
+id|Agnez Mo
+id+|Tulus
+id|Raisa
+id|Ariel Noah
