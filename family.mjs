@@ -5,8 +5,8 @@ import {readFileSync} from 'node:fs';
 
 export const base="/family/90f4ed326c96a07f983d";
 const assets={
- india:{file:"Connect-V2-India.apk",sha:"3abd6fbd95adaec814b24e92184956efa403a114363afa94828e97a70dc2a776"},
- indonesia:{file:"Connect-V2-Indonesia.apk",sha:"d2ef83e44e6010bd8f28c77659cd61f0ecd31bb05efb7b87fc92ea48f166b112"}
+ india:{file:"Connect-V2-India.apk",sha:"e5a269fa68c32d7ed0afbbaf99d720106457e8a7625c0af38306d77a5b75412b"},
+ indonesia:{file:"Connect-V2-Indonesia.apk",sha:"54ec0dddf655e1dde911e895e60aa94dcfc59c4fc6bcaf2a3e5796988d104601"}
 };
 const html=readFileSync(new URL('./family.html',import.meta.url),'utf8');
 const headers={'X-Robots-Tag':'noindex, nofollow, noarchive','Referrer-Policy':'no-referrer','Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY'};
