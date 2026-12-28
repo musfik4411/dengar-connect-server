@@ -1,5 +1,6 @@
 // Connect V2. One process, no database. Session leases enforce the two-call limit.
 import http from 'node:http';
+import {base,family} from './family.mjs';
 import {readFileSync} from 'node:fs';
 import {randomBytes, createHash} from 'node:crypto';
 export const digest=s=>createHash('sha256').update(s).digest('hex');
@@ -157,6 +158,7 @@ export function serve(env=process.env,now=Date.now,request=fetch){
  const dir=directory(now),route=router(env,now,request);
  const server=http.createServer(async(req,res)=>{
   const reply=(status,data)=>{res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(JSON.stringify(data))};
+  if(req.url===base||req.url.startsWith(base+'/')||req.url.startsWith(base+'?'))return family(req,res);
   if(req.url==='/health'&&req.method==='GET')return reply(200,{version:2,maxCalls:2});
   if(req.method!=='POST'||!['/signal','/translate','/voice'].includes(req.url))return reply(404,{});
   const token=/^Bearer ([0-9a-f]{48})$/.exec(req.headers.authorization||'')?.[1];
