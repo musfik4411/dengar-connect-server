@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: dengar-connect-v2
+    runtime: node
+    plan: free
+    branch: connect-v2
+    autoDeploy: false
+    buildCommand: node --version
+    startCommand: node server.mjs --render
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: AZURE_TRANSLATOR_KEY
+        sync: false
+      - key: AZURE_TRANSLATOR_REGION
+        value: centralindia
