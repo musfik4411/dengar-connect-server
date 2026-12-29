@@ -5,20 +5,23 @@ import {readFileSync} from 'node:fs';
 
 export const base="/family/90f4ed326c96a07f983d";
 const assets={
+ id231:{file:"Connect-V2-Indonesia-2.3.1.apk",sha:"9bb83f49f934e208f327a6dc7d827d045f2d88d9aa6de748d8846850ba2ac17d"},
  india:{file:"Connect-V2-India.apk",sha:"e5a269fa68c32d7ed0afbbaf99d720106457e8a7625c0af38306d77a5b75412b"},
  indonesia:{file:"Connect-V2-Indonesia.apk",sha:"54ec0dddf655e1dde911e895e60aa94dcfc59c4fc6bcaf2a3e5796988d104601"}
 };
 const html=readFileSync(new URL('./family.html',import.meta.url),'utf8');
+const trialHtml=readFileSync(new URL('./indonesia-2.3.1.html',import.meta.url),'utf8');
 const headers={'X-Robots-Tag':'noindex, nofollow, noarchive','Referrer-Policy':'no-referrer','Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY'};
 export async function family(req,res){
  const path=req.url.split('?')[0];
  if(req.method!=='GET'&&req.method!=='HEAD'){res.writeHead(405,headers);res.end();return}
  const head=req.method==='HEAD';
  const segment=path.slice(base.length).replace(/^[/]/,'').replace(/[/]$/,'');
- if(path===base||path===base+'/'||segment==='india'||segment==='indonesia'){
-  const id=segment==='indonesia';
-  const text=html.replaceAll('@@BASE@@',base).replaceAll('@@LANG@@',id?'id':'en').replaceAll('@@FIRST@@',id?'indonesia':'india')
-    .replaceAll('@@INDIA_HASH@@',assets.india.sha).replaceAll('@@INDONESIA_HASH@@',assets.indonesia.sha);
+ const trial=segment==='indonesia-2.3.1';
+ if(trial||path===base||path===base+'/'||segment==='india'||segment==='indonesia'){
+  const id=trial||segment==='indonesia';
+  const text=(trial?trialHtml:html).replaceAll('@@BASE@@',base).replaceAll('@@LANG@@',id?'id':'en').replaceAll('@@FIRST@@',id?'indonesia':'india')
+    .replaceAll('@@INDIA_HASH@@',assets.india.sha).replaceAll('@@INDONESIA_HASH@@',trial?assets.id231.sha:assets.indonesia.sha);
   res.writeHead(200,{...headers,'Content-Type':'text/html; charset=utf-8','Content-Length':Buffer.byteLength(text),'Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"});
   res.end(head?undefined:text);return;
  }
