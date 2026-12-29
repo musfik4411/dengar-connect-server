@@ -6,8 +6,8 @@ import {readFileSync} from 'node:fs';
 export const base="/family/90f4ed326c96a07f983d";
 const assets={
  id231:{file:"Connect-V2-Indonesia-2.3.1.apk",sha:"9bb83f49f934e208f327a6dc7d827d045f2d88d9aa6de748d8846850ba2ac17d"},
- india:{file:"Connect-V2-India.apk",sha:"e5a269fa68c32d7ed0afbbaf99d720106457e8a7625c0af38306d77a5b75412b"},
- indonesia:{file:"Connect-V2-Indonesia.apk",sha:"54ec0dddf655e1dde911e895e60aa94dcfc59c4fc6bcaf2a3e5796988d104601"}
+ india:{file:"Connect-V2-India.apk",sha:"5417aaa79e969295cf1ded19913e1807aa8c7dbcdb170200389f6e162a8acde6"},
+ indonesia:{file:"Connect-V2-Indonesia.apk",sha:"83268d16c43bae476890fb85980f7a7ed60310e342ae618630cd2422d67afbae"}
 };
 const html=readFileSync(new URL('./family.html',import.meta.url),'utf8');
 const trialHtml=readFileSync(new URL('./indonesia-2.3.1.html',import.meta.url),'utf8');
