@@ -1,39 +1,52 @@
 // Connect V2. One process, no database. Session leases enforce the two-call limit.
 import http from 'node:http';
 import {base,family} from './family.mjs';
+import {createPush} from './push.mjs';
 import {readFileSync} from 'node:fs';
 import {randomBytes, createHash} from 'node:crypto';
 export const digest=s=>createHash('sha256').update(s).digest('hex');
 const validSlot=/^(IN|ID)[1-4]$/;
 const slots=['IN1','IN2','IN3','IN4','ID1','ID2','ID3','ID4'];
 const fail=(code,reason)=>{throw Object.assign(new Error(reason),{code,reason})};
-export function directory(now) {
+export function directory(now,push) {
  const calls=new Map(),presence=new Map();
- function sweep(){
-  for(const [id,r] of calls)if(r.deadline<=now()||r.aUntil<=now()||r.bUntil<=now())calls.delete(id);
+ function close(r){
+  calls.delete(r.id);
+  if(!r.accepted)push?.notify(r.b,'cancel',r.id);
  }
- function signal(me,{op,to,id,sdp,cloud}){
+ function sweep(){
+  for(const r of calls.values())if(r.deadline<=now()||r.aUntil<=now()||r.bUntil<=now())close(r);
+ }
+ function signal(me,{op,to,id,sdp,cloud,ifRinging}){
   sweep();
   const mine=[...calls.values()].find(r=>[r.a,r.b].includes(me));
   const peers=slots.filter(x=>x.slice(0,2)!==me.slice(0,2));
   if(op==='inbox'){
    presence.set(me,now()+16000);
    return {me,online:peers.filter(x=>presence.get(x)>now()),busy:[...calls.values()].flatMap(r=>[r.a,r.b]).filter(x=>peers.includes(x)),
-    ring:mine?.b===me&&!mine.accepted?{id:mine.id,from:mine.a}:null,active:calls.size};
+    ring:mine?.b===me&&!mine.accepted?{id:mine.id,from:mine.a,
+     remainingMs:Math.max(0,Math.min(mine.deadline,mine.aUntil)-now())}:null,active:calls.size};
   }
   if(op==='call'){
    if(!peers.includes(to))fail(400,'invalid contact');
    if(mine||[...calls.values()].some(r=>[r.a,r.b].includes(to)))fail(409,'contact busy');
    if(calls.size>=2)fail(429,'both lines busy');
+   push?.beforeCall(me);
    const key=randomBytes(18).toString('hex');
-   calls.set(key,{id:key,a:me,b:to,deadline:now()+60000,aUntil:now()+45000,bUntil:Infinity,aCloud:cloud===true});
+   const call={id:key,a:me,b:to,deadline:now()+60000,aUntil:now()+45000,bUntil:Infinity,aCloud:cloud===true};
+   calls.set(key,call);
+   push?.notify(to,'ring',key,()=>calls.has(key)&&!call.accepted&&now()<Math.min(call.deadline,call.aUntil));
    return {id:key};
   }
   if(!mine||mine.id!==id)fail(410,'call ended');
   const r=mine, caller=me===r.a;
-  if(op==='close'){calls.delete(id);return {}}
+  if(op==='close'){
+   if(ifRinging&&(caller||r.accepted))fail(409,'no incoming call');
+   close(r);return {};
+  }
   if(op==='accept'&&!caller&&!r.accepted){
    r.accepted=true;r.bCloud=cloud===true;r.deadline=Infinity;
+   push?.notify(r.b,'cancel',r.id);
   }else if(op==='offer'||op==='answer'){
    if(!r.accepted||caller!==(op==='offer')||r[op]||(!caller&&!r.offer))fail(409,'invalid state');
    if(typeof sdp!=='string'||!sdp.startsWith('v=0')||sdp.length>48000)fail(400,'invalid session');
@@ -155,11 +168,12 @@ export function router(env,now,request){
 export function serve(env=process.env,now=Date.now,request=fetch){
  const hashes=(env.DENGAR_MEMBERS||readFileSync(new URL('./members.txt',import.meta.url),'utf8')).trim().split(',');
  if(hashes.length!==8||new Set(hashes).size!==8||!hashes.every(x=>/^[a-f0-9]{64}$/.test(x)))throw Error('Set DENGAR_MEMBERS to eight unique SHA256 fingerprints');
- const dir=directory(now),route=router(env,now,request);
+ const push=createPush(env,new Map(slots.map((slot,i)=>[slot,hashes[i]])),now,request);
+ const dir=directory(now,push),route=router(env,now,request);
  const server=http.createServer(async(req,res)=>{
   const reply=(status,data)=>{res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(JSON.stringify(data))};
   if(req.url===base||req.url.startsWith(base+'/')||req.url.startsWith(base+'?'))return family(req,res);
-  if(req.url==='/health'&&req.method==='GET')return reply(200,{version:2,maxCalls:2});
+  if(req.url==='/health'&&req.method==='GET')return reply(200,{version:2,maxCalls:2,pushConfigured:push.enabled});
   if(req.method!=='POST'||!['/signal','/translate','/voice'].includes(req.url))return reply(404,{});
   const token=/^Bearer ([0-9a-f]{48})$/.exec(req.headers.authorization||'')?.[1];
   const me=token&&slots[hashes.indexOf(digest(token))];
@@ -169,7 +183,10 @@ export function serve(env=process.env,now=Date.now,request=fetch){
    for await(const p of req){bytes+=p.length;if(bytes>65536)fail(413,'too large');chunks.push(p)}
    const b=JSON.parse(Buffer.concat(chunks).toString());
    if(!b||b.side!==me.slice(0,2))fail(403,'wrong edition');
-   if(req.url==='/signal')return reply(200,dir.signal(me,b));
+   if(req.url==='/signal'){
+    if(b.op==='push'||b.op==='unpush')return reply(200,push.register(me,b));
+    return reply(200,dir.signal(me,b));
+   }
    const allowed=()=>!res.destroyed&&(b.callId===''||dir.allowed(me,b.callId));
    if(!allowed())fail(403,'no cloud consent');
    return reply(200,await route(me,b,req.url==='/voice',allowed));
