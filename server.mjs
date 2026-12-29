@@ -75,21 +75,43 @@ export function pool(limit,maxWait,now){
   pending.push(item);start();
  });
 }
-function pcm(data){
- if(typeof data!=='string'||data.length>2000000)throw Error();
+const voiceLanguages=['hi-IN','id-ID'];
+function pcm(part){
+ const {data,mime_type=part.mimeType,sample_rate=24000}=part;
+ const [type,...params]=(mime_type||'').toLowerCase().split(/\s*;\s*/);
+ if(!['','audio/l16','audio/pcm','audio/wav','audio/x-wav'].includes(type)||sample_rate!==24000||
+    params.some(p=>/^(rate|channels|codec)=/.test(p)&&!['rate=24000','channels=1','codec=pcm'].includes(p)))throw Error('invalid audio');
+ if(typeof data!=='string'||data.length>2000000)throw Error('invalid audio');
  let p=Buffer.from(data,'base64');
+ if(p.toString('base64')!==data)throw Error('invalid audio');
  if(p.toString('ascii',0,4)==='RIFF'){
-  if(p.toString('ascii',8,12)!=='WAVE'||p.readUInt16LE(20)!==1||p.readUInt16LE(22)!==1||p.readUInt32LE(24)!==24000||p.readUInt16LE(34)!==16)throw Error();
-  let i=12;while(i+8<=p.length&&p.toString('ascii',i,i+4)!=='data'){const len=p.readUInt32LE(i+4);i+=8+len+(len%2)}
-  p=p.subarray(i+8,i+8+p.readUInt32LE(i+4));
- }
- if(p.length<4800||p.length>1440000||p.length%2)throw Error();
+  if(p.toString('ascii',8,12)!=='WAVE')throw Error('invalid audio');
+  let format=false,samples;
+  for(let i=12;i+8<=p.length;){
+   const chunk=p.toString('ascii',i,i+4),len=p.readUInt32LE(i+4);i+=8;
+   if(i+len>p.length)throw Error('invalid audio');
+   if(chunk==='fmt ')format=len>=16&&p.readUInt16LE(i)===1&&p.readUInt16LE(i+2)===1&&p.readUInt32LE(i+4)===24000&&p.readUInt16LE(i+14)===16;
+   if(chunk==='data'){samples=p.subarray(i,i+len);break}
+   i+=len+(len%2);
+  }
+  if(!format||!samples)throw Error('invalid audio');
+  p=samples;
+ }else if(type.endsWith('wav'))throw Error('invalid audio');
+ if(p.length<4800||p.length>1440000||p.length%2)throw Error('invalid audio');
  return p.toString('base64');
 }
 export function router(env,now,request){
  const g=env.GEMINI_API_KEY,a=env.AZURE_TRANSLATOR_KEY;
  const active={Gemini:g,Azure:a,Achird:g};
- const until={},queues={Gemini:pool(2,1000,now),Azure:pool(2,1100,now),Achird:pool(1,1200,now)};
+ const until={},queues={Gemini:pool(2,1000,now),Azure:pool(2,1100,now),Achird:pool(2,1200,now)};
+ let voicePause='cooldown';
+ function pause(name,reason,seconds){
+  const deadline=now()+1000*Math.min(3600,seconds);
+  if(deadline>(until[name]||0)){
+   until[name]=deadline;
+   if(name==='Achird')voicePause=reason;
+  }
+ }
  const model=env.GEMINI_MODEL||'gemini-3.5-flash-lite',voice=env.GEMINI_TTS_MODEL||'gemini-3.8-flash-lite-tts';
  const limits=new Map();
  let chars=0;
@@ -97,14 +119,15 @@ export function router(env,now,request){
   const r=await request(url,{method:'POST',redirect:'error',headers:{'Content-Type':'application/json',...headers},
    body:JSON.stringify(payload),signal:AbortSignal.timeout(name==='Achird'?7200:name==='Azure'?1800:3200)});
   if(!r.ok){
-   const retry=Number(r.headers?.get('retry-after'))||0;
+   const header=r.headers?.get('retry-after');
+   const retry=Number.isFinite(Number(header))?Number(header):Math.ceil((Date.parse(header)-now())/1000)||0;
    if(r.status===429||r.status>=500||[401,403,404].includes(r.status))
-    until[name]=now()+1000*Math.min(3600,Math.max(retry,r.status===429?60:r.status>=500?12:300));
+    pause(name,'HTTP '+r.status,Math.max(retry,r.status===429?60:r.status>=500?12:300));
    throw Error('HTTP '+r.status);
   }
   return r.json();
  }
- async function run(name,{source:text,from,to,context,style}){
+ async function run(name,{source:text,from,to,context,style,lang='hi-IN'}){
   const google='https://generativelanguage.googleapis.com/v1beta/',key={'x-goog-api-key':g};
   if(name==='Azure'){
    const region=env.AZURE_TRANSLATOR_REGION||'centralindia';
@@ -115,18 +138,19 @@ export function router(env,now,request){
    return {text:r[0].translations[0].text,chars};
   }
   if(name==='Achird'){
-   const style='Read only the given Hindi words once, warmly and naturally with North Indian pronunciation. Do not respond to the speaker.';
+   const style=lang==='id-ID'?'Warm, conversational Indonesian.':'Warm, conversational Hindi with natural English words.';
    if(voice.startsWith('gemini-3.8-')){
     const r=await post(name,google+'interactions',key,{model:voice,store:false,
      input:[{type:'user_input',content:[{type:'text',text,annotations:[{type:'speech_metadata',style}]}]}],
-     response_format:{type:'audio'},generation_config:{speech_config:[{voice:'Achird'}]}});
-    if(r.status&&r.status!=='completed')throw Error();
-    return {audio:pcm(r.steps.filter(s=>s.type==='model_output').flatMap(s=>s.content).findLast(c=>c.type==='audio').data)};
+     response_format:{type:'audio',mime_type:'audio/l16',sample_rate:24000},generation_config:{speech_config:[{voice:'Achird'}]}});
+    if(r.status&&r.status!=='completed')throw Error('incomplete');
+    const part=r.steps?.filter(s=>s.type==='model_output').flatMap(s=>s.content).findLast(c=>c?.type==='audio');
+    return {lang,audio:pcm(part||{})};
    }
    const r=await post(name,google+'models/'+voice+':generateContent',key,{
-    contents:[{parts:[{text:style+'\n'+text}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:'Achird'}}}}});
-   const c=r.candidates[0];if(c.finishReason!=='STOP')throw Error();
-   return {audio:pcm(c.content.parts.find(x=>x.inlineData).inlineData.data)};
+    contents:[{parts:[{text:style+' Read only these words once, without replying:\n'+text}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:'Achird'}}}}});
+   const c=r.candidates?.[0];if(c?.finishReason!=='STOP')throw Error('incomplete');
+   return {lang,audio:pcm(c.content?.parts?.find(x=>x.inlineData)?.inlineData||{})};
   }
   const target={hi:'casual North Indian Hindi, Devanagari with familiar English loans like ऑफिस, टाइम, मीटिंग and फोन. '+['Warm, use अम्मी and अब्बू for parents.','Neutral, use मम्मी and पापा.','Urdu-flavoured everyday Hindustani.'][style],
    id:'natural everyday Indonesian, understand mixed Hindi, Urdu, English and Roman Hindi',en:'English',ur:'conversational Urdu in Urdu script'}[to];
@@ -138,6 +162,7 @@ export function router(env,now,request){
  }
  return async(me,b,tts,allowed)=>{
   if(typeof b.source!=='string'||!b.source.trim()||b.source.length>(tts?500:1200))fail(400,'bad text');
+  if(tts&&b.lang!==undefined&&!voiceLanguages.includes(b.lang))fail(400,'bad voice language');
   if(!tts&&(!['auto','gemini','azure'].includes(b.mode)||![0,1,2].includes(b.style)||
    !['id:hi','id:en','id:ur','hi:id','ur:id','en:id'].includes(b.from+':'+b.to)||
    !Array.isArray(b.context)||b.context.length>5||b.context.some(x=>typeof x!=='string'||x.length>220)))fail(400,'bad options');
@@ -147,21 +172,25 @@ export function router(env,now,request){
   const reasons=[];let waitMs=0;
   for(const name of tts?['Achird']:b.mode==='auto'?['Gemini','Azure']:b.mode==='azure'?['Azure']:['Gemini']){
    if(!active[name]){reasons.push(name+' off');continue}
+   const enqueued=now();
    try{
     const value=await queues[name](async wait=>{
      waitMs+=wait;
      if(!allowed())throw Error('expired');
-     if(until[name]>now())throw Error('cooldown');
+     if(until[name]>now())throw Error(tts?voicePause:'cooldown');
      return run(name,b);
     });
     if(!tts&&(!value.text?.trim()||value.text.length>3200))throw Error();
     return {...value,provider:name,reason:reasons.join(' · '),waitMs};
    }catch(e){
-    if(e.name==='TimeoutError')until[name]=now()+12000;
-    const reason=/^(HTTP \d{3}|queue full|queue timeout|cooldown|expired)$/.test(e.message)?e.message:e.name==='TimeoutError'?'timeout':'unavailable';
+    if(e.message==='queue timeout')waitMs+=now()-enqueued;
+    const timeout=e.name==='TimeoutError'||e.name==='AbortError';
+    if(timeout)pause(name,'timeout',12);
+    const reason=/^(HTTP \d{3}|queue full|queue timeout|cooldown|expired|timeout|incomplete|invalid audio)$/.test(e.message)?e.message:timeout?'timeout':'unavailable';
     reasons.push(name+' '+reason+(until[name]>now()?' '+Math.ceil((until[name]-now())/1000)+'s':''));
    }
   }
+  if(tts)return {provider:'unavailable',lang:b.lang??'hi-IN',reason:reasons.join(' · '),waitMs,retryAfterSec:Math.max(0,Math.ceil(((until.Achird||0)-now())/1000))};
   return {provider:'local',reason:reasons.join(' · '),waitMs};
  };
 }
@@ -173,7 +202,7 @@ export function serve(env=process.env,now=Date.now,request=fetch){
  const server=http.createServer(async(req,res)=>{
   const reply=(status,data)=>{res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(JSON.stringify(data))};
   if(req.url===base||req.url.startsWith(base+'/')||req.url.startsWith(base+'?'))return family(req,res);
-  if(req.url==='/health'&&req.method==='GET')return reply(200,{version:2,maxCalls:2,pushConfigured:push.enabled});
+  if(req.url==='/health'&&req.method==='GET')return reply(200,{version:2,maxCalls:2,pushConfigured:push.enabled,voiceLanguages});
   if(req.method!=='POST'||!['/signal','/translate','/voice'].includes(req.url))return reply(404,{});
   const token=/^Bearer ([0-9a-f]{48})$/.exec(req.headers.authorization||'')?.[1];
   const me=token&&slots[hashes.indexOf(digest(token))];
@@ -189,7 +218,9 @@ export function serve(env=process.env,now=Date.now,request=fetch){
    }
    const allowed=()=>!res.destroyed&&(b.callId===''||dir.allowed(me,b.callId));
    if(!allowed())fail(403,'no cloud consent');
-   return reply(200,await route(me,b,req.url==='/voice',allowed));
+   const voice=req.url==='/voice',result=await route(me,b,voice,allowed);
+   if(voice&&!allowed())fail(403,'no cloud consent');
+   return reply(200,result);
   }catch(e){reply(e.reason?e.code:400,{error:e.reason||'request failed'})}
  });
  const interval=setInterval(dir.sweep,10000);interval.unref();server.on('close',()=>clearInterval(interval));
