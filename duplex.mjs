@@ -9,7 +9,9 @@ const token=n=>randomBytes(n).toString('hex');
 const reject=(code,reason)=>{throw Object.assign(Error(reason),{code,reason})};
 const frameBytes=6400;
 
-export function createDuplex({server,env,now=Date.now,allowed,Socket=globalThis.WebSocket}){
+// Use the same tested WebSocket library on both legs. Protocol ping/pong
+// distinguishes a dead uplink from a silent interpreter without synthetic PCM.
+export function createDuplex({server,env,now=Date.now,allowed,Socket=WS}){
  const enabled=!!env.GEMINI_API_KEY&&typeof Socket==='function';
  const tickets=new Map(),issued=new Map(),rooms=new Map(),clients=new Set();
  const wss=new WS.WebSocketServer({noServer:true,clientTracking:false,perMessageDeflate:false,maxPayload:frameBytes});
@@ -33,10 +35,10 @@ export function createDuplex({server,env,now=Date.now,allowed,Socket=globalThis.
   try{c.ws.send(Buffer.isBuffer(data)?data:JSON.stringify(data));return true}
   catch{remove(c);return false}
  }
- function state(c,value){
+ function state(c,value,reason){
   if(c.status===value)return;
   c.status=value;
-  send(c,{type:'state',state:value});
+  send(c,{type:'state',state:value,reason});
  }
  function remove(c){
   if(!clients.delete(c))return;
@@ -67,7 +69,9 @@ export function createDuplex({server,env,now=Date.now,allowed,Socket=globalThis.
   for(const [a,b] of [[c,peer],[peer,c]]){
    a.lane=direction({Socket,now,key:env.GEMINI_API_KEY,side:a.side,
     valid:()=>clients.has(a)&&clients.has(b)&&allowed(a.me,a.call)&&allowed(b.me,b.call),
-    state:value=>state(a,value),usage:delta=>send(a,{type:'usage',...delta}),
+    state:(value,reason)=>state(a,value,reason),usage:delta=>send(a,{type:'usage',...delta}),
+    metric:(kind,ms=0)=>send(a,{type:'metric',kind,ms}),
+    interrupted:()=>send(b,{type:'interrupted'}),
     caption:data=>{if(send(a,data))send(b,data)},play:data=>send(b,data)});
   }
   state(c,'ready');
@@ -120,8 +124,9 @@ export function createDuplex({server,env,now=Date.now,allowed,Socket=globalThis.
 
 // Independent upstream directions allow overlapping speech. No completed
 // utterance is buffered or retransmitted. The only queue is for socket setup.
-function direction({Socket,now,key,side,valid,state,usage,caption,play}){
- let ws,ready=false,closed=false,blocked=0,failures=0,opened,lastInput,awaiting,rotate=0;
+function direction({Socket,now,key,side,valid,state,usage,caption,play,metric,interrupted}){
+ let ws,ready=false,closed=false,blocked=0,failures=0,opened,lastInput,rotate=0;
+ let heard=0,probe=null,unanswered=0;
  let pending=[],size=0,active=false,line=null,tail=0,lead=Buffer.alloc(0);
  let inputBytes=0,outputBytes=0,turns=0,lastReport=now();
  function report(){
@@ -144,36 +149,41 @@ function direction({Socket,now,key,side,valid,state,usage,caption,play}){
  }
  function reset(){
   const old=ws;
-  ws=null;ready=false;active=false;rotate=0;awaiting=null;
+  ws=null;ready=false;active=false;rotate=0;probe=null;unanswered=0;
   pending=[];size=0;tail=0;lead=Buffer.alloc(0);line=null;
   if(old)try{old.close(1000)}catch{}
   report();
  }
- function fail(code){
+ function fail(code,reason='retryProvider'){
   reset();
   if(closed||!valid())return;
   const quota=code===429,bad=code===401||code===403;
   blocked=now()+(quota?60000:bad?30000:1000*2**Math.min(4,failures++));
-  state(quota?'quota':bad?'error':'retry');
+  state(quota?'quota':bad?'error':'retry',quota?undefined:reason);
  }
- function write(data){
+ function write(data,at=now()){
   if(!ready||closed||!valid())return;
-  if(ws.bufferedAmount>96000)return fail();
+  if(ws.bufferedAmount>96000)return fail(0,'retryBuffer');
   if(data){
+   // A noise-only onset should not add the next long pause to measured latency.
+   // Keep any partly translated line until its output or final marker arrives.
+   if(!line||(!active&&at-lastInput>1800&&!line.src&&!line.text&&line.ms==null))line=newLine(at);
    ws.send(JSON.stringify({realtimeInput:{audio:{mimeType:'audio/pcm;rate=16000',data:data.toString('base64')}}}));
    inputBytes+=data.length;
-   active=true;lastInput=now();awaiting??=lastInput;
-   if(!line)line=newLine();
+   active=true;lastInput=now();unanswered+=data.length;
+   // Long unbroken noise or speech can keep the microphone gate open. Ask
+   // Gemini to finish the phrase once, without disconnecting or replaying it.
+   if(unanswered>=7*32000){write(null);metric('duplexFlush')}
   }else if(active){
    // This flushes only the current utterance. Keep reading and keep the
    // socket open for the next phrase, even while the last output is playing.
    ws.send(JSON.stringify({realtimeInput:{audioStreamEnd:true}}));
-   active=false;
+   active=false;unanswered=0;
    report();
   }
  }
- function newLine(){
-  return {id:token(8),start:now(),last:now(),src:'',text:''};
+ function newLine(start=now()){
+  return {id:token(8),start,last:now(),src:'',text:''};
  }
  function render(blob){
   const [mime,...params]=(blob.mimeType||'').toLowerCase().split(/\s*;\s*/);
@@ -210,16 +220,17 @@ function direction({Socket,now,key,side,valid,state,usage,caption,play}){
  }
  function receive(data){
   if(!valid())return reset();
+  heard=now();probe=null;
   const frame=typeof data==='string'?data:Buffer.from(data);
   if(frame.length>2100000)return fail();
   const msg=JSON.parse(frame.toString());
   if(msg.error)return fail(msg.error.status==='RESOURCE_EXHAUSTED'?429:Number(msg.error.code));
   if(msg.setupComplete){
    if(ready)return fail();
-   ready=true;state('streaming');
+   ready=true;state('streaming');metric('duplexSetup',Math.max(0,now()-opened));
    const buffered=pending;
    pending=[];size=0;
-   for(const chunk of buffered)write(chunk);
+   for(const {data,at} of buffered)write(data,at);
    return;
   }
   if(msg.goAway){
@@ -229,14 +240,21 @@ function direction({Socket,now,key,side,valid,state,usage,caption,play}){
   const c=msg.serverContent;
   if(!c)return;
   if(!ready)return fail();
-  if(c.interrupted)return fail();
+  if(c.interrupted){
+   // An interrupted generation ends this output, not the Live connection.
+   // Only the listening peer has pending samples for this direction.
+   lead=Buffer.alloc(0);tail=0;unanswered=0;
+   interrupted();metric('duplexInterrupt');publish(true);
+   return;
+  }
   const a=c.inputTranscription?.text??'',b=c.outputTranscription?.text??'';
   if(typeof a!=='string'||typeof b!=='string'||a.length>1600||b.length>3200)return fail();
   let sound=false;
   for(const p of c.modelTurn?.parts??[])if(p.inlineData)sound=render(p.inlineData)||sound;
   if(closed||!valid())return;
   if(sound||a||b){
-   failures=0;awaiting=null;
+   failures=0;
+   if(sound||b.trim())unanswered=0;
    if(line&&(line.src.length+a.length>1600||line.text.length+b.length>3200))publish(true);
    line??=newLine();
    if(sound||b.trim())line.ms??=Math.max(0,now()-line.start);
@@ -247,8 +265,14 @@ function direction({Socket,now,key,side,valid,state,usage,caption,play}){
  }
  function open(){
   opened=now();state('connecting');
-  const socket=ws=new Socket(google,{headers:{'x-goog-api-key':key}});
+  const socket=ws=new Socket(google,{headers:{'x-goog-api-key':key},perMessageDeflate:false,
+   maxPayload:2100000,followRedirects:false,handshakeTimeout:8000});
   socket.binaryType='arraybuffer';
+  socket.on?.('pong',()=>{if(socket===ws){heard=now();probe=null}});
+  socket.on?.('unexpected-response',(req,response)=>{
+   response.resume();
+   if(socket===ws)fail(response.statusCode);
+  });
   socket.onopen=()=>{
    if(socket!==ws)return;
    if(!valid())return reset();
@@ -263,10 +287,10 @@ function direction({Socket,now,key,side,valid,state,usage,caption,play}){
    if(closed||blocked||!valid())return;
    try{
     if(ready)return write(data);
-    if(!data&&!pending.at(-1))return;
+    if(!data&&!pending.at(-1)?.data)return;
     size+=data?.length??0;
-    if(size>160000||pending.length>=128)return fail();
-    pending.push(data);
+    if(size>160000||pending.length>=128)return fail(0,'retryBuffer');
+    pending.push({data,at:now()});
     if(!ws)open();
    }catch{fail()}
   },
@@ -275,9 +299,15 @@ function direction({Socket,now,key,side,valid,state,usage,caption,play}){
    if(t-lastReport>=500)report();
    if(blocked&&t>=blocked){blocked=0;state('ready')}
    if(!ws)return;
-   if(!ready){if(t-opened>=8000)fail();return}
+   if(!ready){if(t-opened>=8000)fail(0,'retryTimeout');return}
    if(line&&t-line.last>=(line.complete?250:line.text.trim()?1250:15000))publish(true);
-   if(awaiting!=null&&t-awaiting>16000)return fail();
+   // Translation may end before the final quiet frames. No further speech
+   // response is owed for these frames. Check actual transport liveness.
+   if(probe!=null&&t-probe>=10000)return fail(0,'retryTimeout');
+   if(probe==null&&t-heard>=10000&&typeof ws.ping==='function'){
+    probe=t;
+    try{ws.ping()}catch{return fail(0,'retryProvider')}
+   }
    // The provider closes idle sockets after 120s. A new voice frame reopens
    // the appropriate direction without billing fake audio during long pauses.
    if(t-lastInput>90000||(rotate&&(t>=rotate||(!line&&!active)))){

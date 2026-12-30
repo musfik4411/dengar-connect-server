@@ -3,8 +3,8 @@ import {createPrivateKey, sign} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 
 export const voiceCatalog={
- IN:{lang:'hi-IN',names:new Map([['puck','Puck'],['arjun','Arjun'],['aarti','Aarti']])},
- ID:{lang:'id-ID',names:new Map([['puck','Puck'],['ardi','Ardi'],['gadis','Gadis']])}
+ IN:{lang:'hi-IN',names:new Map([['puck','Puck'],['arjun','Arjun'],['aarti','Aarti'],['cloudachird','Cloud Achird']])},
+ ID:{lang:'id-ID',names:new Map([['puck','Puck'],['ardi','Ardi'],['gadis','Gadis'],['cloudachird','Cloud Achird']])}
 };
 const oauth='https://oauth2.googleapis.com/token';
 const scope='https://www.googleapis.com/auth/cloud-platform';
@@ -33,7 +33,7 @@ function googleAccess(env,now,request) {
    const assertion=data+'.'+sign('RSA-SHA256',Buffer.from(data),key).toString('base64url');
    const r=await request(oauth,{method:'POST',redirect:'error',signal:AbortSignal.timeout(3500),
     body:new URLSearchParams({grant_type:'urn:ietf:params:oauth:grant-type:jwt-bearer',assertion})});
-   check(r);
+   await check(r);
    const {access_token:token,expires_in:ttl}=await r.json();
    if(typeof token!=='string'||!token||!Number.isFinite(ttl)||ttl<=0)throw Error('unavailable');
    cached={token,until:now()+Math.max(0,Math.min(ttl,3600)-90)*1000};
@@ -55,29 +55,31 @@ export function createNamedVoices(env,now,request){
  const key=env.AZURE_SPEECH_KEY?.trim();
  const region=env.AZURE_SPEECH_REGION?.trim().toLowerCase();
  const azure=!!key&&/^[a-z][a-z0-9]{1,39}$/.test(region||'');
- const enabled=side=>[...voiceCatalog[side].names.keys()].filter(id=>id==='puck'?!!google:azure);
+ const enabled=side=>[...voiceCatalog[side].names.keys()].filter(id=>id==='puck'||id==='cloudachird'?!!google:azure);
  async function speak(name,lang,text,allowed,check){
   const catalog=Object.values(voiceCatalog).find(x=>x.lang===lang);
-  if(!catalog||catalog.names.get(name.toLowerCase())!==name)throw Error('invalid voice');
+  if(!catalog||![...catalog.names.values()].includes(name))throw Error('invalid voice');
   const opts={method:'POST',redirect:'error',signal:AbortSignal.timeout(7200)};
-  if(name==='Puck'&&google){
+  if(name==='Puck'||name==='Cloud Achird'){
+   if(!google)throw Error('unavailable');
+   const preset=name==='Puck'?'Puck':'Achird';
    const token=await google.access(check);
    if(!allowed())throw Error('expired');
    const r=await request('https://texttospeech.googleapis.com/v1/text:synthesize',{
     ...opts,headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
-    body:JSON.stringify({input:{text},voice:{languageCode:lang,name:lang+'-Chirp3-HD-Puck'},
+    body:JSON.stringify({input:{text},voice:{languageCode:lang,name:lang+'-Chirp3-HD-'+preset},
      audioConfig:{audioEncoding:'LINEAR16',sampleRateHertz:24000}})});
    if(r.status===401)google.expire(token);
-   check(r);
+   await check(r);
    return {mime_type:'audio/wav',data:(await r.json()).audioContent};
   }
-  if(azure&&name!=='Puck'){
+  if(azure){
    const r=await request('https://'+region+'.tts.speech.microsoft.com/cognitiveservices/v1',{
     ...opts,headers:{'Ocp-Apim-Subscription-Key':key,'Content-Type':'application/ssml+xml',
      'User-Agent':'DengarConnect','X-Microsoft-OutputFormat':'riff-24khz-16bit-mono-pcm'},
     body:'<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="'+lang+'">'+
      '<voice name="'+lang+'-'+name+'Neural">'+escapeText(text)+'</voice></speak>'});
-   check(r);
+   await check(r);
    if(Number(r.headers?.get('content-length'))>1500000)throw Error('invalid audio');
    return {mime_type:'audio/wav',data:Buffer.from(await r.arrayBuffer()).toString('base64')};
   }
