@@ -235,14 +235,22 @@ export function serve(env=process.env,now=Date.now,request=fetch){
    res.end(JSON.stringify(data));
   };
   if(req.url===base||req.url.startsWith(base+'/')||req.url.startsWith(base+'?'))return family(req,res);
-  if(req.url==='/health'&&req.method==='GET')return reply(200,{version:2,release:"2.4.2",maxCalls:2,pushConfigured:push.enabled,voiceLanguages,
-   indiaVoices:route.indiaVoices,indonesiaVoices:route.indonesiaVoices,liveTranslate:!!live.enabled});
-  if(req.method!=='POST'||!['/signal','/translate','/voice','/live'].includes(req.url))return reply(404,{});
+  if(req.url==='/health'&&req.method==='GET')return reply(200,{version:2,release:"2.4.3",maxCalls:2,pushConfigured:push.enabled,voiceLanguages,
+   indiaVoices:route.indiaVoices,indonesiaVoices:route.indonesiaVoices,liveTranslate:!!live.enabled,liveStream:!!live.enabled});
+  if(req.method!=='POST'||!['/signal','/translate','/voice','/live','/live/stream'].includes(req.url))return reply(404,{});
   const token=/^Bearer ([0-9a-f]{48})$/.exec(req.headers.authorization||'')?.[1];
   const me=token&&slots[hashes.indexOf(digest(token))];
   if(!me)return reply(401,{error:'check private setup link'});
   const ultra=req.url==='/live';
   try{
+   if(req.url==='/live/stream'){
+    if(req.headers['content-type']!=='application/octet-stream')fail(415,'expected binary stream');
+    if(Number(req.headers['content-length'])>384513)fail(413,'too large');
+    const permitted=id=>!res.destroyed&&(id===''||dir.allowed(me,id));
+    const result=await live.upload(me,req,permitted);
+    if(!res.destroyed)return reply(200,result);
+    return;
+   }
    let bytes=0;const chunks=[];
    const maxBody=ultra?560000:65536;
    if(Number(req.headers['content-length'])>maxBody)fail(413,'too large');
