@@ -6,8 +6,8 @@ import {readFileSync} from 'node:fs';
 export const base="/family/90f4ed326c96a07f983d";
 const assets={
  id231:{file:"Connect-V2-Indonesia-2.3.1.apk",sha:"9bb83f49f934e208f327a6dc7d827d045f2d88d9aa6de748d8846850ba2ac17d"},
- india:{file:"Connect-V2-India.apk",sha:"5417aaa79e969295cf1ded19913e1807aa8c7dbcdb170200389f6e162a8acde6"},
- indonesia:{file:"Connect-V2-Indonesia.apk",sha:"83268d16c43bae476890fb85980f7a7ed60310e342ae618630cd2422d67afbae"}
+ india:{file:"Connect-V2-India.apk",sha:"cd2dfc41d970f773e2a945c22b7b89e6ba2f2d7950172461a69aa38dba7d0368"},
+ indonesia:{file:"Connect-V2-Indonesia.apk",sha:"88e66a67b60b6cd4dd509c8b655dee32973aabc66d585d55ecc661116f7e5fe3"}
 };
 const html=readFileSync(new URL('./family.html',import.meta.url),'utf8');
 const trialHtml=readFileSync(new URL('./indonesia-2.3.1.html',import.meta.url),'utf8');
@@ -31,7 +31,8 @@ export async function family(req,res){
  try{
   const size=(await stat(url)).size;
   let start=0,end=size-1,status=200;
-  const hdr={...headers,'Content-Type':'application/vnd.android.package-archive','Content-Disposition':'attachment; filename="'+item.file+'"','Accept-Ranges':'bytes','ETag':'"'+item.sha+'"'};
+  const filename=item===assets.id231?item.file:item.file.replace('.apk','-2.5.2-22.apk');
+  const hdr={...headers,'Content-Type':'application/vnd.android.package-archive','Content-Disposition':'attachment; filename="'+filename+'"','Accept-Ranges':'bytes','ETag':'"'+item.sha+'"'};
   if(req.headers.range&&(!req.headers['if-range']||req.headers['if-range']===hdr.ETag)){
    const m=/^bytes=([0-9]*)-([0-9]*)$/.exec(req.headers.range);
    if(m){start=m[1]?Number(m[1]):Math.max(0,size-Number(m[2]));if(m[1]&&m[2])end=Math.min(end,Number(m[2]))}
