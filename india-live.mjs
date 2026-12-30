@@ -12,7 +12,7 @@ function decode(s,max){
  return data.length<=max&&data.length%2===0&&data.toString('base64')===s?data:null;
 }
 
-function setup(to){
+export function setup(to){
  const text=to==='hi'
   ?'Translate Indonesian into conversational North Indian Hindi. Use familiar English loanwords such as ऑफिस for kantor and मीटिंग for rapat. Keep names, currency and numbers.'
   :'Translate Hindi and mixed Hindi-English into natural conversational Indonesian. Keep names, currency and numbers.';

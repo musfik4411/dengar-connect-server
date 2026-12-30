@@ -4,6 +4,8 @@ import {base,family} from './family.mjs';
 import {createPush} from './push.mjs';
 import {createNamedVoices,voiceCatalog} from './india-voice.mjs';
 import {createLive} from './india-live.mjs';
+import {createDuplex} from './duplex.mjs';
+import {metering,familyUsage} from './usage.mjs';
 import {readFileSync} from 'node:fs';
 import {randomBytes, createHash} from 'node:crypto';
 export const digest=s=>createHash('sha256').update(s).digest('hex');
@@ -226,7 +228,8 @@ export function serve(env=process.env,now=Date.now,request=fetch){
  const hashes=(env.DENGAR_MEMBERS||readFileSync(new URL('./members.txt',import.meta.url),'utf8')).trim().split(',');
  if(hashes.length!==8||new Set(hashes).size!==8||!hashes.every(x=>/^[a-f0-9]{64}$/.test(x)))throw Error('Set DENGAR_MEMBERS to eight unique SHA256 fingerprints');
  const push=createPush(env,new Map(slots.map((slot,i)=>[slot,hashes[i]])),now,request);
- const dir=directory(now,push),route=router(env,now,request),live=createLive(env,now);
+ const usage=familyUsage(),meter=metering(request);
+ const dir=directory(now,push),route=router(env,now,meter.request),live=createLive(env,now);
  const server=http.createServer(async(req,res)=>{
   const reply=(status,data)=>{
    // Drain a rejected upload without retaining its audio or resetting the response.
@@ -235,9 +238,9 @@ export function serve(env=process.env,now=Date.now,request=fetch){
    res.end(JSON.stringify(data));
   };
   if(req.url===base||req.url.startsWith(base+'/')||req.url.startsWith(base+'?'))return family(req,res);
-  if(req.url==='/health'&&req.method==='GET')return reply(200,{version:2,release:"2.4.3",maxCalls:2,pushConfigured:push.enabled,voiceLanguages,
+  if(req.url==='/health'&&req.method==='GET')return reply(200,{version:2,release:"2.5.0",maxCalls:2,pushConfigured:push.enabled,voiceLanguages,liveDuplex:duplex.enabled,usage:true,
    indiaVoices:route.indiaVoices,indonesiaVoices:route.indonesiaVoices,liveTranslate:!!live.enabled,liveStream:!!live.enabled});
-  if(req.method!=='POST'||!['/signal','/translate','/voice','/live','/live/stream'].includes(req.url))return reply(404,{});
+  if(req.method!=='POST'||!['/signal','/translate','/voice','/live','/live/stream','/live/ticket'].includes(req.url))return reply(404,{});
   const token=/^Bearer ([0-9a-f]{48})$/.exec(req.headers.authorization||'')?.[1];
   const me=token&&slots[hashes.indexOf(digest(token))];
   if(!me)return reply(401,{error:'check private setup link'});
@@ -259,16 +262,20 @@ export function serve(env=process.env,now=Date.now,request=fetch){
    if(!b||b.side!==me.slice(0,2))fail(403,'wrong edition');
    if(req.url==='/signal'){
     if(b.op==='push'||b.op==='unpush')return reply(200,push.register(me,b));
-    return reply(200,dir.signal(me,b));
+    const result=dir.signal(me,b);
+    if(b.usage)result.usage=usage(me,b.usage);
+    return reply(200,result);
    }
+   if(req.url==='/live/ticket')return reply(200,duplex.issue(me,b));
    const allowed=()=>!res.destroyed&&(b.callId===''||dir.allowed(me,b.callId));
    if(!allowed())fail(403,'no cloud consent');
    if(ultra&&b.audioConsent!==true)fail(403,'no audio consent');
-   const voice=req.url==='/voice',result=ultra?await live(me,b,allowed):await route(me,b,voice,allowed);
+   const voice=req.url==='/voice',result=ultra?await live(me,b,allowed):await meter.route(b,voice,()=>route(me,b,voice,allowed));
    if((voice||ultra)&&!allowed())fail(403,'no cloud consent');
    return reply(200,result);
   }catch(e){reply(e.reason?e.code:400,{error:e.reason||'request failed'})}
  });
+ const duplex=createDuplex({server,env,now,allowed:(me,id)=>dir.allowed(me,id)});
  const interval=setInterval(dir.sweep,10000);interval.unref();server.on('close',()=>clearInterval(interval));
  return server;
 }
